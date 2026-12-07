@@ -17,10 +17,10 @@ jobs:
         run: |
           set -e
           : > site.zip
-          for id in 1LyztsHdrnohqUUMAETHV8nsfJ4p3C1c2 1yPz5nZzTw-5zGH1TAza4SrILqVJy4f0M 1gyZmJpewwF41wyXQ-JfCMJ4w04-C0lV8 1T09Ube5e70-F2a1oYbmWY6lpzIQzk84h 1lh9uLlzEg-EyUsxXXqmZH5nAfSFF7JZw; do
+          for id in 13-HOVA8qZy6TYCVsknNCzKvFoHbnJ6wP 1Tx7qp-0iVRkKoxzemfXJjS7Kk0-tiw78 10WHjaH_o6iDV-XpxARP8ZFff8XEQbgVO 1fxuAZAdwOZFm4oRtLXFaD8nyBJBZMLGa 121Gx16WqiHLFYqv04alDI7jg8bCoqcpO; do
             curl -sSfL "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t" >> site.zip
           done
-          echo "3dffd28ec58d8199460661be157fa30bd7ef2904d4cb3a678237bc00362e8266  site.zip" | sha256sum -c
+          echo "e02ca9123b00d406104798a148d211e1ae76293862ee49f3d65aba96b20d518f  site.zip" | sha256sum -c
           mkdir -p site && unzip -oq site.zip -d site && rm site.zip
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
