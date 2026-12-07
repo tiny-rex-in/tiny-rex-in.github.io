@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5cad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สมุดชมพู">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<title>สมุดชมพูของลูก</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Itim&display=swap">
+<style>
+/* VOICE: calm, trustworthy, warm — a pediatric patient portal a parent opens every week
+   IDEA: an American-style clinic portal, softened with pastel tab colours and a faint T-Rex mascot behind everything
+   PICTURE: the blue header with the child's photo and an overlapping next-visit card; real scanned booklet flips like paper
+   COLOUR and TYPE: clinic blue #0b5cad leads; each tab its own pastel ground; status green/amber; IBM Plex Sans Thai for Thai and English
+   LAYOUT: one app column with bottom tabs; cards stack; wider screens get two-column grids */
+:root{color-scheme:light dark;--blue:light-dark(#0b5cad,#6cb4ff);--blue2:light-dark(#e6f0fb,#18304d);--ink:light-dark(#1c2430,#eef2f7);--mute:light-dark(#5a6576,#a7b1bf);--line:light-dark(#e3e7ee,#2c3442);--card:light-dark(#ffffff,#1b212b);--ok:light-dark(#1a7f4b,#5fd39a);--ok2:light-dark(#e8f5ee,#173a28);--warn:light-dark(#9a5200,#ffb44c);--warn2:light-dark(#fff3e0,#3d2c12);--red:light-dark(#d64545,#ff8a7a);--pg:light-dark(#eaf4fd,#121a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-view=vaccine]{--pg:light-dark(#eef8f2,#111d17)}body[data-view=growth]{--pg:light-dark(#f3effc,#17141f)}body[data-view=develop]{--pg:light-dark(#fff3ea,#1e1712)}body[data-view=book]{--pg:light-dark(#fdeff4,#1e1318)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;transition:background .4s;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.2;font-weight:600;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="home">
+<style>
+#lock{position:fixed;inset:0;z-index:100;background:#eaf4fd;display:grid;place-items:center;padding:20px}
+#lkBox{width:min(340px,100%);text-align:center}
+#lkBox.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#lkBox svg.r{width:110px;margin:0 auto 6px;display:block}
+#lkS{color:#0b5cad;font-weight:600;font-size:14px}#lkT{font-size:22px;font-weight:600;margin:4px 0 16px}
+#lkDots{display:flex;gap:12px;justify-content:center;margin-bottom:10px}#lkDots i{width:16px;height:16px;border-radius:50%;border:2px solid #0b5cad}#lkDots i.on{background:#0b5cad}
+#lkMsg{min-height:22px;color:#d64545;font-size:14px}
+#lkPad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 14px}
+#lkPad button{border:0;border-radius:50%;aspect-ratio:1;max-width:78px;width:100%;justify-self:center;font-size:26px;background:#fff;color:#1c2430;box-shadow:0 2px 6px #1c243022}
+#lkPad button[data-k=del]{background:none;box-shadow:none;font-size:18px;color:#5a6576}
+#lkBox label{font-size:14px;color:#5a6576;display:inline-flex;gap:8px;align-items:center}
+</style>
+<div id="lock"><div id="lkBox"><svg class="r" viewBox="0 0 120 110" aria-hidden="true"><use href="#rex"/></svg><div id="lkS"></div><div id="lkT"></div><div id="lkDots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="lkMsg" role="status"></div><div id="lkPad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="ลบ">⌫</button></div><label><input type="checkbox" id="lkR" checked><span id="lkRl"></span></label></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="rex" viewBox="0 0 120 110"><path d="M28 66 Q8 66 0 88 Q18 82 40 86 Z" fill="#7ccf6b"/><path d="M26 54 l5-9 l5 7 l5-10 l5 9 l4-8" fill="#ff9f43"/><path d="M58 14 l4-9 l5 8 l5-9 l5 8 l5-8 l4 9" fill="#ff9f43"/><ellipse cx="48" cy="72" rx="28" ry="24" fill="#7ccf6b"/><rect x="50" y="34" width="24" height="34" rx="10" fill="#7ccf6b"/><rect x="54" y="12" width="58" height="44" rx="22" fill="#7ccf6b"/><ellipse cx="54" cy="78" rx="16" ry="15" fill="#fff3c4"/><circle cx="88" cy="30" r="5.5" fill="#2b1d14"/><circle cx="89.8" cy="28.2" r="1.8" fill="#fff"/><ellipse cx="98" cy="42" rx="5" ry="3" fill="#ff8fab" opacity=".75"/><path d="M78 46 Q92 54 106 44" stroke="#2b1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M86 49 l3 4 l3-3z M95 49 l3 4 l3-4z" fill="#fff"/><path d="M70 68 q9 1 10 9" stroke="#55a947" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="34" y="88" width="13" height="18" rx="6.5" fill="#55a947"/><rect x="56" y="88" width="13" height="18" rx="6.5" fill="#7ccf6b"/></symbol></defs></svg>
+
+<style>
+.wm{position:fixed;z-index:0;pointer-events:none;opacity:.09}
+.wm.a{right:-70px;bottom:70px;width:min(70vw,420px);transform:rotate(-10deg)}
+.wm.b{left:-30px;top:38%;width:min(30vw,170px);transform:scaleX(-1) rotate(-8deg)}
+header.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.bar .in{max-width:1080px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px)}
+header.bar img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--blue)}
+header.bar b{display:block;font-size:16px;line-height:1.2}header.bar small{color:var(--mute);font-size:12px}
+.lang{margin-inline-start:auto;display:flex;background:var(--blue2);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;border-radius:999px;min-width:44px;min-height:34px;font-size:13px;font-weight:600;color:var(--blue)}
+.lang button[aria-pressed=true]{background:var(--blue);color:#fff}
+main{position:relative;z-index:1;max-width:1080px;margin:auto;padding:0 max(4vw,14px) 110px}
+section.view{display:none}section.view.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 1px 3px #1c243014,0 6px 20px #1c24300a}
+.card h2{font-size:17px;margin-bottom:10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.stack{display:flex;flex-direction:column;gap:14px}
+.pill{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--blue2);color:var(--blue)}
+.pill.ok{background:var(--ok2);color:var(--ok)}.pill.warn{background:var(--warn2);color:var(--warn)}.pill.gray{background:light-dark(#eef1f5,#252c37);color:var(--mute)}
+.btn{border:0;border-radius:12px;min-height:46px;padding:0 18px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.btn.line{background:none;border:1.5px solid var(--blue);color:var(--blue)}
+.btn.sm{min-height:38px;font-size:14px;padding:0 14px;border-radius:10px}
+.link{background:none;border:0;color:var(--blue);font-size:14px;padding:6px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.mute{color:var(--mute);font-size:14px}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.title h1{font-size:clamp(22px,4vw,28px)}.title .eyebrow{display:block;font-size:13px;color:var(--blue);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;color:var(--mute);text-decoration:none;font-size:12px;min-height:56px}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current=page]{color:var(--blue);font-weight:600}
+</style>
+<svg class="wm a" viewBox="0 0 120 110" aria-hidden="true"><use href="#rex"/></svg>
+<svg class="wm b" viewBox="0 0 120 110" aria-hidden="true"><use href="#rex"/></svg>
+
+<header class="bar"><div class="in"><img data-src="ph/14.webp" alt=""><div><b id="hName"></b><small id="hSub"></small></div><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="th" aria-pressed="true">ไทย</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div></header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+<style>
+.hero{margin:0 calc(-1 * max(4vw,14px));border-radius:0 0 24px 24px;background:var(--blue);color:#fff;padding:22px max(4vw,14px) 70px;position:relative;overflow:hidden}
+.hero .in{display:flex;align-items:center;gap:14px;max-width:1080px}
+.hero img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;flex:none}
+.hero h1{font-size:clamp(22px,4vw,30px)}
+.hero p{margin:2px 0 0;opacity:.9;font-size:14px}
+.hero svg.mini{position:absolute;right:-10px;bottom:-14px;width:150px;opacity:.22}
+.next{margin-top:-52px;position:relative}
+.cal{width:58px;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center;flex:none;background:var(--card)}
+.cal i{display:block;font-style:normal;background:var(--red);color:#fff;font-size:12px;padding:2px 0}
+.cal b{display:block;font-size:24px;line-height:1.35}
+.cal small{display:block;font-size:11px;color:var(--mute);padding-bottom:2px}
+.todo{display:flex;gap:12px;align-items:center}
+.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qa button{border:0;background:var(--card);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;box-shadow:0 1px 3px #1c243014;min-height:84px}
+.qa span.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--blue2);color:var(--blue)}
+.qa svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:760px){.qa{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,160px),1fr));gap:16px 12px}
+.album button{border:0;background:#fff;padding:6px 6px 28px;border-radius:6px;box-shadow:0 4px 12px #1c243020;position:relative;transform:rotate(var(--r));transition:transform .25s}
+.album button:hover{transform:rotate(0) scale(1.03)}
+.album img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3px;background:#eef1f5}
+.album span{position:absolute;left:0;right:0;bottom:5px;font-family:Itim,cursive;color:#0b5cad;font-size:15px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14px}dl.kv dt{color:var(--mute)}dl.kv dd{margin:0}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.steps li{font-size:13px;background:var(--blue2);color:var(--blue);border-radius:999px;padding:4px 10px}
+</style>
+<div class="hero"><div class="in"><img data-src="ph/01.webp" alt=""><div><h1 id="kidName"></h1><p id="kidAge"></p></div></div><svg class="mini" viewBox="0 0 120 110" aria-hidden="true"><use href="#rex"/></svg></div>
+<div class="card next" id="nextCard"></div>
+<div class="title"><h1 data-i="todoT"></h1></div>
+<div class="stack" id="todo"></div>
+<div class="title"><h1 data-i="quickT"></h1></div>
+<div class="qa" id="qa"></div>
+<div class="card" id="sheetCard" style="margin-top:14px"></div>
+<div class="title"><h1 data-i="albumT"></h1><button class="btn line sm" type="button" data-add="growth" data-i="addMeasure"></button></div>
+<div class="album" id="album"></div>
+<div class="title"><h1 data-i="familyT"></h1><button class="btn line sm" type="button" id="editProfile" data-i="editNames"></button></div>
+<div class="grid">
+<div class="card"><h2 data-i="birthT"></h2><dl class="kv" id="birthKv"></dl><button class="link" type="button" data-page="77" data-i="seeBook"></button></div>
+<div class="card"><h2 data-i="parentsT"></h2><dl class="kv" id="parentKv"></dl><p class="mute" style="margin:10px 0 0;font-size:13px" data-i="namesNote"></p></div>
+<div class="card"><h2 data-i="clinicT"></h2><p class="mute" style="margin:0 0 10px" data-i="clinicHours"></p><ol class="steps" id="steps"></ol><button class="link" type="button" data-page="1" data-i="seeSheet"></button></div>
+</div>
+</section>
+
+<!-- VACCINES -->
+<section class="view" id="v-vaccine">
+<style>
+.ring{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring b{width:60px;height:60px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.chips button{border:0;border-radius:999px;min-height:36px;padding:0 14px;font-size:13px;background:light-dark(#ffffffaa,#252c37);color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.vrow:last-child{border-bottom:0}
+.vrow b{font-size:14px;display:block}.vrow small{font-size:12px;color:var(--mute);display:block}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px;padding-bottom:12px;position:relative}
+.tl li::before{content:"";position:absolute;left:8px;top:18px;bottom:-2px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl i{width:18px;height:18px;border-radius:50%;flex:none;margin-top:3px;position:relative;z-index:1;background:var(--ok)}
+.tl li.next i{background:var(--card);border:4px solid var(--blue)}.tl li.fut i{background:var(--card);border:2px solid var(--line)}
+.tl li.next>div{background:var(--blue2);border-radius:12px;padding:8px 12px;margin:-4px 0 0;flex:1}
+.del{border:0;background:none;color:var(--red);font-size:13px;min-height:32px;padding:0 4px}
+</style>
+<div class="title"><div><span class="eyebrow">Immunizations</span><h1 data-i="vacT"></h1></div><div class="row"><button class="btn line sm" type="button" data-add="appt" data-i="addAppt"></button><button class="btn sm" type="button" data-add="vax" data-i="addVax"></button></div></div>
+<div class="grid">
+<div class="stack">
+<div class="card"><div class="row" style="flex-wrap:nowrap;gap:14px" id="vacSum"></div><div class="chips" id="vacChips"></div><div id="vacList"></div><button class="link" type="button" data-page="82" data-i="seeVacPage"></button></div>
+</div>
+<div class="stack">
+<div class="card" id="apptCard"><h2 data-i="upcomingT"></h2><div id="apptList"></div></div>
+<div class="card"><h2>Well-child visits</h2><ol class="tl" id="visitTl"></ol></div>
+</div>
+</div>
+</section>
+
+<!-- GROWTH -->
+<section class="view" id="v-growth">
+<style>
+.seg{display:flex;background:light-dark(#e3e8ef,#252c37);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;min-height:38px;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0002}
+.big{font-size:36px;font-weight:600;line-height:1.1}
+.fig{position:relative;height:clamp(260px,46vw,400px);margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles .card{padding:12px}.tiles b{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:start}th{font-size:12px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<div class="title"><div><span class="eyebrow">Growth</span><h1 data-i="growT"></h1></div><button class="btn sm" type="button" data-add="growth" data-i="addMeasure"></button></div>
+<div class="grid">
+<div class="card">
+<div class="seg" role="group" id="gSeg"></div>
+<div style="margin-top:14px"><span class="big" id="gBig"></span> <span class="mute" id="gWhen"></span></div>
+<div id="gPct" style="color:var(--ok);font-weight:500;font-size:14px"></div>
+<div class="fig"><svg id="gSvg" role="img"></svg></div>
+<p class="mute" style="margin:8px 0 0;font-size:12px" data-i="pctNote"></p>
+</div>
+<div class="stack">
+<div class="tiles" id="tiles"></div>
+<div class="card"><h2 data-i="historyT"></h2><div style="overflow-x:auto"><table><thead><tr><th data-i="thDate"></th><th data-i="thAge"></th><th class="n" data-i="thW"></th><th class="n" data-i="thL"></th><th class="n" data-i="thH"></th><th></th></tr></thead><tbody id="gTable"></tbody></table></div><button class="link" type="button" data-page="45" data-i="seeBook"></button></div>
+</div>
+</div>
+</section>
+
+<!-- DEVELOPMENT -->
+<section class="view" id="v-develop">
+<style>
+.segs{display:flex;gap:6px;margin:12px 0}.segs span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.ages{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.ages button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;padding:4px 12px;font-size:13px;text-align:start;line-height:1.3}
+.ages button small{display:block;color:var(--mute);font-size:11px}
+.ages button[aria-pressed=true]{border-color:var(--blue);background:var(--blue2);color:var(--blue)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.item p{margin:0;flex:1;font-size:14px}.item p small{display:block;color:var(--mute);font-size:12px}
+.tag{flex:none;width:40px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--blue2);color:var(--blue)}
+.st{display:flex;gap:4px;flex:none}
+.st button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;min-width:52px;font-size:12px;padding:0 8px}
+.st button[aria-pressed=true].ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.st button[aria-pressed=true].no{background:#e08a1e;border-color:#e08a1e;color:#fff}
+@media(max-width:520px){.item{flex-wrap:wrap}.item p{flex-basis:calc(100% - 56px)}.st{margin-inline-start:52px}}
+.alert{background:var(--warn2);border:1px solid light-dark(#f3d3a1,#5a4320);border-radius:16px;padding:14px;display:flex;gap:12px}
+.alert ul{margin:6px 0 0;padding-left:18px;font-size:14px}.alert li{margin:4px 0}
+</style>
+<div class="title"><div><span class="eyebrow">Milestones · DSPM</span><h1 data-i="devT"></h1></div><span class="mute" style="font-size:12px" data-i="devKey"></span></div>
+<div class="grid">
+<div class="card"><div class="ages" id="ageBtns" role="group"></div><div class="segs" id="dvSegs"></div><div id="dvList"></div><p class="mute" id="dvNote" style="margin:8px 0 0;font-size:13px"></p></div>
+<div id="dvFocus"></div>
+</div>
+</section>
+
+<!-- BOOK -->
+<section class="view" id="v-book">
+<style>
+.bookbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
+.bookbar .pn{min-width:100px;text-align:center;font-weight:600}
+.ib{border:0;background:var(--card);color:var(--blue);border-radius:12px;min-width:44px;min-height:44px;display:inline-grid;place-items:center;font-size:14px;padding:0 12px;box-shadow:0 1px 3px #1c243014}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bookWrap{margin:auto;max-width:100%}
+.pg{background:#fff;overflow:hidden;display:grid;place-items:center}
+.pg img{width:100%;height:100%;object-fit:contain;display:block}
+.pg.cover{background:#0b5cad;color:#fff;padding:12% 10%;place-items:start;align-content:space-between}
+.pg.cover h2{font-size:clamp(18px,4vw,30px)}
+.pg.back{background:#0b5cad;color:#fff;text-align:center;padding:10%}
+.toc{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.toc button{flex:none;border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 14px;font-size:13px;background:var(--card)}
+.toc button.s1{border-color:#4a90d9}.toc button.s2{border-color:#e0a23a}.toc button.s3{border-color:#d6457f}
+#thumbs{display:none;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin-top:12px}#thumbs.on{display:grid}
+#thumbs button{border:0;background:var(--card);border-radius:10px;padding:4px;font-size:11px;color:var(--mute)}
+#thumbs img{width:100%;aspect-ratio:.72;object-fit:cover;border-radius:6px;display:block;background:#fff}
+</style>
+<div class="title"><div><span class="eyebrow">Health booklet</span><h1 data-i="bookT"></h1></div></div>
+<div class="toc" id="toc"></div>
+<div class="bookbar"><button class="ib" type="button" id="bPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span class="pn" id="bNum"></span><button class="ib" type="button" id="bNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="ib" type="button" id="bZoom" data-i="zoom"></button><button class="ib" type="button" id="bThumbs" data-i="allPages"></button></div>
+<div id="bookWrap"><div id="book"></div></div>
+<p class="mute" style="text-align:center;margin:12px 0 0;font-size:13px" data-i="bookHint"></p>
+<div id="thumbs"></div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:60;background:#0c1220ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}.ov.on{display:flex}
+#zoom .zs{flex:1;overflow:auto;width:100%}#zoom img{display:block;margin:auto;max-width:none}
+#lb figure{margin:0;background:#fff;padding:10px 10px 44px;border-radius:6px;position:relative;max-width:min(92vw,520px);animation:pop .3s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+#lb img{display:block;max-width:100%;max-height:70dvh;object-fit:contain}
+#lb figcaption{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-family:Itim,cursive;color:#0b5cad;font-size:21px}
+#sheet{position:fixed;inset:0;z-index:70;background:#0007;display:none;align-items:flex-end;justify-content:center}#sheet.on{display:flex}
+#sheet form{background:var(--card);width:min(560px,100%);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto;animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:700px){#sheet{align-items:center}#sheet form{border-radius:20px}}
+#sheet h2{font-size:20px;margin-bottom:12px}
+.fld{display:grid;gap:4px;margin-bottom:12px}.fld label{font-size:13px;color:var(--mute)}
+.fld input,.fld select{border:1px solid var(--line);background:var(--pg);border-radius:12px;min-height:46px;padding:8px 12px;font-size:16px;width:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:99px;font-size:14px;z-index:80;opacity:0;transition:opacity .3s;pointer-events:none}#toast.on{opacity:1}
+</style>
+<div id="zoom" class="ov" role="dialog" aria-modal="true"><div class="row" style="justify-content:center"><button class="ib" type="button" id="zOut">−</button><button class="ib" type="button" id="zIn">+</button><button class="ib" type="button" id="zPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ib" type="button" id="zNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="ib" type="button" id="zClose" data-i="close"></button></div><div class="zs"><img id="zImg" alt=""></div></div>
+<div id="lb" class="ov" role="dialog" aria-modal="true"><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure><div class="row" style="justify-content:center"><button class="ib" type="button" id="lbPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="ib" type="button" id="lbClose" data-i="close"></button><button class="ib" type="button" id="lbNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+<div id="sheet"><form id="sheetForm" novalidate></form></div>
+<div id="toast" role="status"></div>
+
+<nav class="tabs" aria-label="Menu">
+<a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="tHome"></span></a>
+<a href="#vaccine" data-v="vaccine"><svg viewBox="0 0 24 24"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg><span data-i="tVac"></span></a>
+<a href="#growth" data-v="growth"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg><span data-i="tGrow"></span></a>
+<a href="#develop" data-v="develop"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6m0 0l-4 7m4-7l4 7M6 11h12"/></svg><span data-i="tDev"></span></a>
+<a href="#book" data-v="book"><svg viewBox="0 0 24 24"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg><span data-i="tBook"></span></a>
+</nav>
+
+<script src="pageflip.js"></script>
+<script>
+{
+const ENC={"salt": "jXkOZktJaHMtJXUiG5mjyA==", "iter": 600000};
+/* ================= text ================= */
+const TX={
+th:{tHome:'หน้าแรก',tVac:'วัคซีน·นัด',tGrow:'เติบโต',tDev:'พัฒนาการ',tBook:'สมุดจริง',appName:'สมุดชมพูของลูก',todoT:'สิ่งที่ต้องทำ',quickT:'เมนูลัด',albumT:'อัลบั้มของน้อง',familyT:'ครอบครัวและวันเกิด',editNames:'แก้ชื่อ',birthT:'บันทึกทารกแรกเกิด',parentsT:'พ่อแม่',clinicT:'วันไปคลินิกเด็กดี',clinicHours:'โรงพยาบาลตากสิน · ยื่นบัตร 12.30–14.30 น.',seeBook:'ดูหน้าจริงในสมุด',seeSheet:'ดูใบขั้นตอนของโรงพยาบาล',namesNote:'ชื่ออ่านจากลายมือในสมุด ถ้าสะกดผิดกด "แก้ชื่อ"',addMeasure:'+ บันทึกการชั่งวัด',vacT:'วัคซีนและวันนัด',addAppt:'+ วันนัด',addVax:'+ ฉีดวัคซีนแล้ว',seeVacPage:'ดูหน้าบันทึกวัคซีนในสมุด',upcomingT:'นัดหมายที่จะถึง',growT:'การเจริญเติบโต',pctNote:'เปอร์เซ็นไทล์ประมาณจากเกณฑ์ WHO เด็กชาย ใช้ดูแนวโน้ม คุณหมอจะประเมินอีกครั้ง',historyT:'ประวัติการวัด',thDate:'วันที่',thAge:'อายุ',thW:'น้ำหนัก',thL:'ยาว',thH:'ศีรษะ',devT:'พัฒนาการตามวัย',devKey:'FM มือ · GM กล้ามเนื้อใหญ่ · PS ช่วยตัวเอง · RL เข้าใจภาษา · EL ใช้ภาษา',bookT:'สมุดเล่มจริง 91 หน้า',zoom:'ซูมอ่าน',allPages:'ทุกหน้า',bookHint:'ปัดหรือลากมุมกระดาษเพื่อพลิกหน้า กด "ซูมอ่าน" เพื่ออ่านลายมือ',close:'ปิด',cover:'ปก',backCover:'ปกหลัง',page:'หน้า',
+ yr:'ปี',mo:'เดือน',dy:'วัน',born:'เกิด',nextVisit:'นัดหมายถัดไป',inDays:'อีก {n} วัน',noAppt:'ยังไม่มีวันนัด',checkin:'ดูรายละเอียดนัด',wellchild:'ตรวจสุขภาพเด็กดี',
+ todoEL:'ฝึกพูด 2 คำต่อกัน',todoELd:'DSPM 19–24 เดือน ยังไม่ผ่าน · ประเมินซ้ำวันนัด',todoW:'บันทึกน้ำหนักเดือนนี้',todoWd:'ชั่งล่าสุด {d} · {w} กก.',todoV:'วัคซีนช่วงถัดไป',todoVd:'{v} · ราว {d}',allGood:'ไม่มีเรื่องค้าง เก่งมาก!',
+ qVac:'วัคซีน',qGrow:'กราฟ',qDev:'พัฒนาการ',qAppt:'นัดหมาย',qId:'บัตรฉุกเฉิน',qBook:'สมุดจริง',qAlbum:'อัลบั้ม',qAdd:'เพิ่มข้อมูล',
+ vacDone:'ครบตามวัย ไม่มีเข็มค้าง',vacSub:'ตามแผนสร้างเสริมภูมิคุ้มกันโรค กระทรวงสาธารณสุข',fAll:'ทั้งหมด',fSoon:'ครบกำหนดเร็วๆ นี้',fOpt:'วัคซีนเสริม',given:'ได้แล้ว {d}',dueAbout:'ราว {d}',markGiven:'ฉีดแล้ว',addedByYou:'บันทึกเองในแอป',del:'ลบ',hpvNote:'HPV ตอน 11 ปีสำหรับนักเรียนหญิง จึงไม่แสดง',seeInBook:'ดูในสมุด',pastAppts:'นัดที่ผ่านไปแล้ว',
+ gW:'น้ำหนัก',gL:'ความยาว',gH:'รอบศีรษะ',kg:'กก.',cm:'ซม.',pctAbout:'ราวเปอร์เซ็นไทล์ที่ {p} · {s}',inRange:'อยู่ในเกณฑ์',low:'ต่ำกว่าเกณฑ์',high:'สูงกว่าเกณฑ์',ageMo:'อายุ (เดือน)',normal:'ปกติ',
+ pass:'ผ่าน',notYet:'ยังไม่ผ่าน',nowRange:'ช่วงอายุตอนนี้',passed:'ผ่าน {a}/{b}',checkedOn:'ตรวจในสมุดเมื่อ {d}',talkDoc:'ควรคุยกับคุณหมอวันนัด',practice:'ลองฝึกแบบนี้ทุกวัน',allPassed:'ผ่านทุกข้อที่ประเมินแล้ว',nextRange:'ช่วงถัดไป',
+ fGrowT:'บันทึกการชั่งวัด',fDate:'วันที่',fW:'น้ำหนัก (กก.)',fL:'ความยาว/ส่วนสูง (ซม.)',fH:'รอบศีรษะ (ซม.)',fVaxT:'ฉีดวัคซีนแล้ว',fVax:'วัคซีน',fOther:'วัคซีนเสริมอื่นๆ (พิมพ์ชื่อ)',fOtherName:'ชื่อวัคซีนเสริม',fApptT:'เพิ่มวันนัด',fTime:'เวลา',fWhat:'นัดเรื่อง',fPlace:'สถานที่',fProfT:'แก้ชื่อและข้อมูล',fChild:'ชื่อลูก (ไทย)',fChildEn:'ชื่อลูก (อังกฤษ)',fNick:'ชื่อเล่น',fMom:'ชื่อแม่',fDad:'ชื่อพ่อ',cancel:'ยกเลิก',save:'บันทึก',saved:'บันทึกแล้ว',deleted:'ลบแล้ว',needVal:'ใส่วันที่และค่าอย่างน้อย 1 ช่อง',needName:'พิมพ์ชื่อวัคซีน',needAppt:'ใส่วันที่และเรื่องที่นัด',
+ idT:'ข้อมูลสุขภาพฉุกเฉิน',blood:'กรุ๊ปเลือด',allergy:'แพ้ยา / แพ้อาหาร',cond:'โรคประจำตัว',notRec:'ยังไม่ได้บันทึก',gaBirth:'คลอดเมื่ออายุครรภ์',vac:'วัคซีน',lastW:'น้ำหนักล่าสุด',contacts:'ผู้ติดต่อฉุกเฉิน',call:'โทร',mom:'แม่',dad:'พ่อ',idNote:'ช่องที่ยังไม่ได้บันทึก ถามโรงพยาบาลแล้วมาเพิ่มทีหลังได้',
+ bTime:'เวลา',bGA:'อายุครรภ์',bW:'น้ำหนัก',bL:'ความยาว',bApgar:'Apgar',bVitK:'วิตามินเค',bHear:'คัดกรองการได้ยิน',bScreen:'เจาะเลือดคัดกรอง',hnKid:'HN ลูก',firstANC:'ฝากครรภ์ครั้งแรก',phone:'โทร',
+ hOnline:'ออนไลน์ · ข้อมูลล่าสุด',hOffline:'ออฟไลน์ · ข้อมูลที่บันทึกไว้',stOnline:'ข้อมูลล่าสุดจากชีต · {t}',stOffline:'ไม่มีเน็ต · ข้อมูลเมื่อ {t}',shNoScript:'ยังไม่ได้ตั้งค่าการบันทึกลงชีต (อยู่ในเครื่องนี้ก่อน)',shOfflineQ:'จะส่งเมื่อมีเน็ต',shSetup:'ตั้งค่าการซิงก์',lockNow:'ล็อกแอป',setT:'ตั้งค่าการบันทึกลงชีต',setDesc:'วางลิงก์ Web app ที่ได้จาก Apps Script (ลงท้ายด้วย /exec)',shT:'ข้อมูลครอบครัว (Google Sheets)',shDesc:'เปิดที่ไหนก็เห็นข้อมูลเดียวกัน ไม่มีเน็ตจะแสดงข้อมูลล่าสุดที่บันทึกไว้',shOpen:'เปิดชีต',shOk:'ส่งเข้าชีตครบแล้ว',shPending:'รอส่งเข้าชีต {n} รายการ',shRetry:'ส่งอีกครั้ง',shSending:'กำลังส่งเข้าชีต…',shAuth:'ต้องเชื่อมต่อ Google Sheets ใหม่ที่ claude.ai › การตั้งค่า › Connectors',shNoConn:'ยังไม่ได้เพิ่ม Google Sheets ที่ claude.ai › การตั้งค่า › Connectors',shDenied:'ยังไม่ได้อนุญาตให้แอปเขียนชีต กด "ส่งอีกครั้ง" แล้วกดอนุญาต',shUnavail:'เปิดแอปใน claude.ai เพื่อส่งเข้าชีต (ข้อมูลยังเก็บในแอปครบ)',shFail:'ส่งไม่สำเร็จ ลองกด "ส่งอีกครั้ง"',shSent:'ส่งเข้าชีตแล้ว'},
+en:{tHome:'Home',tVac:'Vaccines',tGrow:'Growth',tDev:'Milestones',tBook:'Booklet',appName:'Baby Health Book',todoT:'To do',quickT:'Shortcuts',albumT:'Photo album',familyT:'Family & birth',editNames:'Edit names',birthT:'Newborn record',parentsT:'Parents',clinicT:'Well-child clinic day',clinicHours:'Taksin Hospital · check in 12:30–14:30',seeBook:'See the booklet page',seeSheet:'See the hospital flow sheet',namesNote:'Names were read from handwriting. Tap "Edit names" to fix spelling.',addMeasure:'+ Add measurement',vacT:'Vaccines & appointments',addAppt:'+ Appointment',addVax:'+ Vaccine given',seeVacPage:'See the vaccine page in the booklet',upcomingT:'Upcoming appointments',growT:'Growth',pctNote:'Percentiles are estimated from WHO boys standards for trends only. The doctor will confirm.',historyT:'Measurement history',thDate:'Date',thAge:'Age',thW:'Weight',thL:'Length',thH:'Head',devT:'Developmental milestones',devKey:'FM fine motor · GM gross motor · PS self-help · RL understanding · EL speaking',bookT:'The real booklet, 91 pages',zoom:'Zoom',allPages:'All pages',bookHint:'Swipe or drag a corner to turn pages. Tap "Zoom" to read handwriting.',close:'Close',cover:'Cover',backCover:'Back',page:'Page',
+ yr:'yr',mo:'mo',dy:'days',born:'Born',nextVisit:'Next appointment',inDays:'in {n} days',noAppt:'No appointment yet',checkin:'Appointment details',wellchild:'Well-child visit',
+ todoEL:'Practise two-word phrases',todoELd:'DSPM 19–24 months not passed yet · re-check at the visit',todoW:'Log this month’s weight',todoWd:'Last weighed {d} · {w} kg',todoV:'Next vaccine round',todoVd:'{v} · around {d}',allGood:'Nothing pending. Great job!',
+ qVac:'Vaccines',qGrow:'Charts',qDev:'Milestones',qAppt:'Visits',qId:'Medical ID',qBook:'Booklet',qAlbum:'Album',qAdd:'Add data',
+ vacDone:'Up to date, nothing overdue',vacSub:'Thai national immunization schedule (MOPH)',fAll:'All',fSoon:'Due soon',fOpt:'Optional',given:'Given {d}',dueAbout:'About {d}',markGiven:'Mark given',addedByYou:'Added by you',del:'Delete',hpvNote:'HPV at 11 is for schoolgirls, so it is hidden.',seeInBook:'See in booklet',pastAppts:'Past appointments',
+ gW:'Weight',gL:'Length',gH:'Head',kg:'kg',cm:'cm',pctAbout:'About the {p}th percentile · {s}',inRange:'within range',low:'below range',high:'above range',ageMo:'Age (months)',normal:'Normal',
+ pass:'Pass',notYet:'Not yet',nowRange:'Current age',passed:'{a}/{b} passed',checkedOn:'Checked in the booklet on {d}.',talkDoc:'Talk to the doctor at the next visit',practice:'Practise this every day',allPassed:'All assessed items passed',nextRange:'Next range',
+ fGrowT:'Add measurement',fDate:'Date',fW:'Weight (kg)',fL:'Length/height (cm)',fH:'Head (cm)',fVaxT:'Vaccine given',fVax:'Vaccine',fOther:'Other optional vaccine (type name)',fOtherName:'Optional vaccine name',fApptT:'Add appointment',fTime:'Time',fWhat:'Reason',fPlace:'Place',fProfT:'Edit names',fChild:'Child name (Thai)',fChildEn:'Child name (English)',fNick:'Nickname',fMom:'Mother',fDad:'Father',cancel:'Cancel',save:'Save',saved:'Saved',deleted:'Deleted',needVal:'Enter a date and at least one value',needName:'Type the vaccine name',needAppt:'Enter a date and reason',
+ idT:'Medical ID',blood:'Blood type',allergy:'Allergies',cond:'Conditions',notRec:'Not recorded',gaBirth:'Born at',vac:'Vaccines',lastW:'Latest weight',contacts:'Emergency contacts',call:'Call',mom:'Mother',dad:'Father',idNote:'Fill in the missing items after asking the hospital.',
+ bTime:'Time',bGA:'Gestation',bW:'Weight',bL:'Length',bApgar:'Apgar',bVitK:'Vitamin K',bHear:'Hearing screen',bScreen:'Newborn blood screen',hnKid:'Child HN',firstANC:'First antenatal visit',phone:'Phone',
+ hOnline:'Online · latest data',hOffline:'Offline · saved data',stOnline:'Latest from the sheet · {t}',stOffline:'Offline · data from {t}',shNoScript:'Sheet saving is not set up (kept on this device for now)',shOfflineQ:'Will send when online',shSetup:'Sync settings',lockNow:'Lock app',setT:'Sheet saving',setDesc:'Paste the Apps Script web app link (ends with /exec)',shT:'Family data (Google Sheets)',shDesc:'Same data on every device. Offline shows the last saved data.',shOpen:'Open sheet',shOk:'All entries are in the sheet',shPending:'{n} entries waiting for the sheet',shRetry:'Send again',shSending:'Sending to the sheet…',shAuth:'Reconnect Google Sheets in claude.ai › Settings › Connectors',shNoConn:'Add Google Sheets in claude.ai › Settings › Connectors',shDenied:'The app is not allowed to write the sheet yet. Tap "Send again" and allow it.',shUnavail:'Open the app in claude.ai to send to the sheet (your data is still saved in the app).',shFail:'Could not send. Tap "Send again".',shSent:'Sent to the sheet'}};
+let lang='th';try{lang=localStorage.getItem('pinkbook-lang')||'th'}catch(e){}
+const t=(k,o)=>{let s=(TX[lang]||TX.th)[k]??TX.th[k]??k;if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s};
+const L=p=>Array.isArray(p)?(lang==='en'?(p[1]??p[0]):p[0]):p;
+
+/* ================= data from the booklet ================= */
+const BIRTH='2025-02-15';
+const BOOK={
+ profile:{child:'',childEn:'',nick:'',mother:'',father:'',motherEn:'',fatherEn:'',mPhone:'',fPhone:'',hnChild:''},
+ growth:[['2025-02-15',2.76,47,34],['2025-04-23',5.4,56,37.5],['2025-06-18',6.5,62.1,40],['2025-08-20',7.3,66.3,41],['2025-10-05',7.9,69,42],['2025-11-09',8.2,73,43],['2025-11-18',7.8,73.6,43],['2026-03-10',9.2,76.5,44.5],['2026-08-11',11.9,81.5,45.5],['2026-10-06',12.1,84.6,46.5]],
+ epi:[
+  {k:'b',age:['แรกเกิด','Birth'],m:0,v:[['BCG ป้องกันวัณโรค','BCG (tuberculosis)'],['HB ตับอักเสบบี เข็ม 1','Hepatitis B #1']],d:'2025-02-15'},
+  {k:'m2',age:['2 เดือน','2 months'],m:2,v:[['DTP-HB-Hib เข็ม 1','DTP-HB-Hib #1'],['IPV โปลิโอ (ฉีด)','IPV (polio shot)'],['โรต้า เข็ม 1','Rotavirus #1']],d:'2025-04-23'},
+  {k:'m4',age:['4 เดือน','4 months'],m:4,v:[['DTP-HB-Hib เข็ม 2','DTP-HB-Hib #2'],['OPV โปลิโอ (กิน)','OPV (oral polio)'],['IPV','IPV'],['โรต้า เข็ม 2','Rotavirus #2']],d:'2025-06-18'},
+  {k:'m6',age:['6 เดือน','6 months'],m:6,v:[['DTP-HB-Hib เข็ม 3','DTP-HB-Hib #3'],['OPV ครั้งที่ 3','OPV #3']],d:'2025-08-20'},
+  {k:'m9',age:['9 เดือน','9 months'],m:9,v:[['MMR หัด-คางทูม-หัดเยอรมัน เข็ม 1','MMR #1']],d:'2025-11-18'},
+  {k:'y1',age:['1 ปี','12 months'],m:12,v:[['LAJE ไข้สมองอักเสบเจอี เข็ม 1','Japanese encephalitis (LAJE) #1']],d:'2026-03-10'},
+  {k:'y1h',age:['1 ปี 6 เดือน','18 months'],m:18,v:[['OPV ครั้งที่ 4','OPV #4'],['DTP-HB-Hib เข็ม 4','DTP-HB-Hib #4'],['MMR เข็ม 2','MMR #2']],d:'2026-08-11'},
+  {k:'y2h',age:['2 ปี 6 เดือน','30 months'],m:30,v:[['LAJE เข็ม 2','Japanese encephalitis (LAJE) #2']],d:null},
+  {k:'y4',age:['4 ปี','4 years'],m:48,v:[['OPV ครั้งที่ 5','OPV #5'],['DTP เข็ม 5','DTP #5']],d:null},
+  {k:'y12',age:['12 ปี (ป.6)','12 years'],m:144,v:[['dT คอตีบ-บาดทะยัก','dT (diphtheria-tetanus)']],d:null}],
+ extra:[[['ไข้หวัดใหญ่ เข็ม 1','Influenza #1'],'2025-10-05'],[['ไข้หวัดใหญ่ เข็ม 2','Influenza #2'],'2025-11-09'],[['ไข้หวัดใหญ่ (ประจำปี)','Influenza (yearly)'],'2026-10-06'],[['อีสุกอีใส เข็ม 1','Chickenpox #1'],'2026-10-06']],
+ appts:[{id:'bk1',d:'2027-01-05',t:'13:00',x:['ตรวจสุขภาพเด็กดี + วัคซีน IPD-PV20','Well-child visit + IPD-PV20 vaccine'],p:['คลินิกเด็กดี รพ.ตากสิน','Well-child clinic, Taksin Hospital'],pg:86}],
+ visits:[['2025-04-23',['2 เดือน','2 months'],['วัคซีน · 5.4 กก.','Vaccines · 5.4 kg']],['2025-06-18',['4 เดือน','4 months'],['วัคซีน · DSPM ผ่าน','Vaccines · DSPM passed']],['2025-08-20',['6 เดือน','6 months'],['วัคซีน · DSPM ผ่าน','Vaccines · DSPM passed']],['2025-11-18',['9 เดือน','9 months'],['MMR1 · ตรวจเลือด','MMR1 · blood test']],['2026-03-10',['1 ปี','12 months'],['LAJE1 · DSPM ผ่าน','LAJE1 · DSPM passed']],['2026-08-11',['1 ปี 6 เดือน','18 months'],['วัคซีน 3 ตัว · คัดกรองออทิสติกปกติ','3 vaccines · autism screen normal']],['2026-10-06',['1 ปี 7 เดือน','19 months'],['ไข้หวัดใหญ่ · อีสุกอีใส · DSPM','Flu · chickenpox · DSPM']],['2026-11-06',['1 ปี 8 เดือน','20 months'],['ประเมินการพูดซ้ำ','Speech re-check']]]
+};
+const DSPM=[
+ {k:'3-4',t:['3–4 เดือน','3–4 months'],m:[3,4],d:'2025-06-18',it:[['FM','มองตามสิ่งของที่เคลื่อนที่ได้ 180 องศา','Follows a moving object through 180°',1],['GM','นอนคว่ำยกศีรษะและอกพ้นพื้น','Lifts head and chest on tummy',1],['PS','ยิ้มทักคนที่คุ้นเคย','Smiles at familiar people',1],['RL','หันตามเสียงได้','Turns toward sounds',1],['EL','ทำเสียงสูงๆ ต่ำๆ แสดงความรู้สึก','Makes high and low sounds to show feelings',1]]},
+ {k:'5-6',t:['5–6 เดือน','5–6 months'],m:[5,6],d:'2025-08-20',it:[['FM','เอื้อมมือหยิบและถือวัตถุขณะนอนหงาย','Reaches and holds objects lying on back',1],['GM','ยันตัวขึ้นจากท่านอนคว่ำ เหยียดแขนตรง','Pushes up on straight arms from tummy',1],['PS','สนใจฟังคนพูดและมองของเล่นนาน 5 วินาที','Watches a toy and listens for 5 seconds',1],['RL','หันตามเสียงเรียก','Turns when called',1],['EL','เลียนแบบการเล่นทำเสียงได้','Copies playful sounds',1]]},
+ {k:'10-12',t:['10–12 เดือน','10–12 months'],m:[10,12],d:'2026-03-10',it:[['FM','จีบนิ้วหยิบของชิ้นเล็ก','Pincer grasp for small objects',1],['GM','ยืนได้นาน 2 วินาที','Stands for 2 seconds',1],['PS','เล่นสิ่งของตามประโยชน์ได้','Uses objects for their purpose',1],['RL','โบกมือหรือตบมือตามคำสั่ง','Waves or claps on request',1],['EL','แสดงความต้องการด้วยท่าทางหรือเสียง','Shows wants with gestures or sounds',1]]},
+ {k:'13-15',t:['13–15 เดือน','13–15 months'],m:[13,15],it:[['FM','ขีดเขียนเป็นเส้นบนกระดาษได้','Scribbles lines on paper'],['GM','ยืนเองได้อย่างน้อย 10 วินาที','Stands alone 10+ seconds'],['PS','เลียนแบบท่าทางทำงานบ้าน','Imitates housework'],['RL','เลือกวัตถุตามคำสั่งได้ 2 ชนิด','Picks 2 objects on request'],['EL','พูดคำเดี่ยวได้ 2 คำ','Says 2 single words']],note:['ในสมุดจดคำที่น้องพูดไว้ว่า "ปลา ป้า ปู" แต่ไม่ได้ติ๊กช่อง','The booklet notes the words "pla, pa, pu" but the boxes were not ticked.']},
+ {k:'16-18',t:['16–18 เดือน','16–18 months'],m:[16,18],d:'2026-08-11',it:[['FM','ขีดเขียนได้เอง','Scribbles on own',1],['GM','เดินลากของเล่นได้','Walks pulling a toy',1],['PS','เล่นใช้ของ 2 อย่างสัมพันธ์กัน','Plays using 2 related objects',1],['RL','ทำตามคำสั่งง่ายๆ โดยไม่มีท่าทางประกอบ','Follows simple words without gestures',1],['EL','ตอบชื่อวัตถุได้ถูกต้อง','Names objects correctly',1]],note:['ข้อ EL ไม่ผ่านตอน 11 ส.ค. 2569 แล้วผ่านเมื่อ 6 ต.ค. 2569 · คัดกรองออทิสติก 18 เดือนปกติ','EL failed on 11 Aug 2026 and passed on 6 Oct 2026 · 18-month autism screen normal.']},
+ {k:'19-24',t:['19–24 เดือน','19–24 months'],m:[19,24],d:'2026-10-06',it:[['FM','ต่อก้อนไม้ 4 ชั้น','Stacks 4 blocks',1],['GM','เหวี่ยงขาเตะลูกบอลได้','Kicks a ball',1],['PS','ใช้ช้อนตักอาหารกินเอง','Feeds self with a spoon',1],['RL','เลือกวัตถุตามคำสั่ง (4 ตัวเลือก)','Picks an object from 4 on request',1],['EL','เลียนคำพูดเป็นวลี 2 คำขึ้นไป','Copies two-word phrases',0]],note:['ข้อ EL ยังไม่ผ่านทั้งตอน 6 ต.ค. และ 6 พ.ย. 2569','EL not passed on 6 Oct or 6 Nov 2026.']},
+ {k:'25-29',t:['25–29 เดือน','25–29 months'],m:[25,29],it:[['FM','แก้ปัญหาง่ายๆ ด้วยเครื่องมือเอง','Solves simple problems with a tool'],['GM','กระโดดเท้าพ้นพื้นทั้ง 2 ข้าง','Jumps with both feet'],['PS','ล้างและเช็ดมือได้เอง','Washes and dries hands'],['RL','ชี้อวัยวะ 7 ส่วน','Points to 7 body parts'],['EL','พูดตอบรับและปฏิเสธได้','Says yes and no']]},
+ {k:'30',t:['30 เดือน (คัดกรอง)','30 months (screen)'],m:[30,30],it:[['FM','ต่อก้อนไม้ได้ 8 ก้อน','Stacks 8 blocks'],['GM','กระโดดข้ามเชือกบนพื้น','Jumps over a rope on the floor'],['GM','ขว้างลูกบอลโดยยกมือเหนือศีรษะ','Throws a ball overhand'],['PS','ร้องเพลงคลอตามทำนอง','Sings along to a tune'],['PS','รอให้ถึงรอบของตนเองเมื่อเล่น','Waits for a turn in play'],['RL','ฟังนิทานได้นาน 5 นาที','Listens to a story for 5 minutes'],['RL','วางของ "ข้างบน" "ข้างใต้" ตามคำสั่ง','Places objects "on" and "under"'],['RL','ยื่นของให้ 1 ชิ้นตามคำบอก','Hands over 1 object on request'],['EL','พูด 2 คำขึ้นไปใช้คำกริยาได้ 4 คำ','Uses 2+ word phrases with 4 verbs']]},
+ {k:'31-36',t:['31–36 เดือน','31–36 months'],m:[31,36],it:[['FM','ลากเส้นเป็นวงต่อเนื่อง','Draws continuous circles'],['GM','ยืนขาเดียว 1 วินาที','Stands on one foot for 1 second'],['PS','ใส่กางเกงได้เอง','Puts on pants'],['RL','นำของ 2 อย่างมาให้ตามคำสั่ง','Brings 2 objects on request'],['EL','พูด 3–4 คำต่อกัน 4 ความหมาย','Says 3–4 word sentences']]}
+];
+const TIPS=[['พูดเป็นวลีสั้นๆ 2 คำ ช้าๆ ชัดๆ เช่น "กินข้าว" "แม่อุ้ม" แล้วรอให้น้องพูดตาม','Say short two-word phrases slowly, like "eat rice" or "mommy up", then wait for him to copy.'],['ต่อคำที่น้องพูดให้ยาวขึ้น น้องพูด "ปลา" ให้พูดว่า "ปลาว่าย"','Stretch his words: when he says "fish", say "fish swims".'],['อ่านนิทานภาพทุกวัน ชี้ภาพแล้วพูดเป็นวลี','Read picture books daily, point and say short phrases.'],['ให้น้องบอกก่อนยื่นของให้ เช่น รอให้พูด "เอานม"','Wait for him to ask before handing things over, like "want milk".'],['ลดเวลาหน้าจอ เด็กต่ำกว่า 2 ปีไม่ควรดูจอ','Limit screens; under-2s should avoid screen time.']];
+const REF={w:{m:[0,1,2,3,4,5,6,7,8,9,10,11,12,15,18,21,24,30,36],lo:[2.5,3.4,4.3,5.0,5.6,6.0,6.4,6.7,6.9,7.1,7.4,7.6,7.7,8.3,8.8,9.2,9.7,10.7,11.3],md:[3.3,4.5,5.6,6.4,7.0,7.5,7.9,8.3,8.6,8.9,9.2,9.4,9.6,10.3,10.9,11.5,12.2,13.3,14.3],hi:[4.4,5.8,7.1,8.0,8.7,9.3,9.8,10.3,10.7,11.0,11.4,11.7,12.0,12.8,13.7,14.5,15.3,16.9,18.3]},
+ l:{m:[0,1,2,3,4,5,6,7,8,9,10,11,12,15,18,21,24,30,36],lo:[46.1,50.8,54.4,57.3,59.7,61.7,63.3,64.8,66.2,67.5,68.7,69.9,71.0,74.1,76.9,79.4,81.7,85.1,88.7],md:[49.9,54.7,58.4,61.4,63.9,65.9,67.6,69.2,70.6,72.0,73.3,74.5,75.7,79.1,82.3,85.1,87.8,91.9,96.1],hi:[53.7,58.6,62.4,65.5,68.0,70.1,71.9,73.5,75.0,76.5,77.9,79.2,80.5,84.2,87.7,90.9,93.9,98.7,103.5]},
+ h:{m:[0,1,2,3,4,5,6,9,12,18,24,36],lo:[32.1,34.9,36.8,38.1,39.2,40.1,40.9,42.5,43.5,44.7,45.5,46.6],md:[34.5,37.3,39.1,40.5,41.6,42.6,43.3,45.0,46.1,47.4,48.3,49.5],hi:[36.9,39.6,41.5,42.9,44.0,45.0,45.8,47.5,48.6,50.0,51.0,52.2]}};
+const PH=[['ยิ้มแก้มปริ','Big cheeky grin'],['หน้าดุยามเย็น','Sunset serious face'],['ฟันซี่แรกโผล่แล้ว!','First teeth!'],['ขำอะไรน้า','What’s so funny?'],['อร่อยนิ้ว','Tasty fingers'],['พร้อมไปเที่ยว','Ready for a trip'],['ปากจู๋','Pouty lips'],['อุ้มเดินเล่น','Carrier walk'],['ตาแป๋ว','Big bright eyes'],['บินได้แล้ว!','Flying!'],['แก้มป่องง','Chubby cheeks'],['อมยิ้ม','Little smile'],['สงสัยอะไรครับ','Curious look'],['หัวเราะร่า','Laughing'],['อ้าปากรอข้าว','Waiting for food'],['นิ่งแบบเท่ๆ','Cool and calm']].map((c,i)=>({src:`ph/${String(i+1).padStart(2,'0')}.webp`,c}));
+const ORDER=[];for(let i=1;i<=91;i++)if(![46,47,64,65].includes(i))ORDER.push(i);ORDER.push(46,47,64,65);
+const TOC=[[['ใบนัด รพ.ตากสิน','Hospital sheet'],1,''],[['ข้อมูลแม่และลูก','Family info'],4,''],[['สารบัญ','Contents'],6,''],[['ส่วนที่ 1 แม่ตั้งครรภ์','Part 1 Pregnancy'],8,'s1'],[['ตรวจครรภ์','Antenatal visits'],16,'s1'],[['ส่วนที่ 2 ความรู้','Part 2 Guidance'],31,'s2'],[['อาการต้องรีบไป รพ.','Warning signs'],35,'s2'],[['กิน กอด เล่น เล่า','Eat hug play read'],40,'s2'],[['ส่วนที่ 3 บันทึกลูก','Part 3 Child record'],44,'s3'],[['กราฟเด็กชาย','Boys charts'],50,'s3'],[['บันทึกแรกเกิด','Birth record'],76,'s3'],[['พัฒนาการ','Development'],78,'s3'],[['บันทึกวัคซีน','Vaccines'],82,'s3'],[['วันนัด','Appointments'],85,'s3'],[['ใบบันทึก DSPM','DSPM sheets'],88,'s3'],[['ภาพถ่ายติดมา','Extra photos'],46,'']];
+const STEPS=[['ยื่นบัตร','Check in'],['ประเมินพัฒนาการ','Development check'],['จุดกราฟ','Growth chart'],['โรงเรียนพ่อแม่','Parent class'],['พบแพทย์/ทันตแพทย์','Doctor/dentist'],['รับยา/ฉีดวัคซีน','Medicine/vaccines'],['กลับบ้าน','Home']];
+
+/* ================= state ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>({profile:{}});
+let S=blank();try{const j=JSON.parse(localStorage.getItem('pinkbook')||'null');if(j&&j.profile)S.profile=j.profile}catch(e){}
+const save=()=>{try{localStorage.setItem('pinkbook',JSON.stringify({profile:S.profile}))}catch(e){}};
+let SD=null,SDat=0,OUT=[],online=false;
+try{const c=JSON.parse(localStorage.getItem('pb-sd')||'null');if(c){SD=c.d;SDat=c.at}}catch(e){}
+try{OUT=JSON.parse(localStorage.getItem('pb-out')||'[]')}catch(e){}
+const saveSD=()=>{try{localStorage.setItem('pb-sd',JSON.stringify({d:SD,at:SDat}))}catch(e){}};
+const saveOut=()=>{try{localStorage.setItem('pb-out',JSON.stringify(OUT))}catch(e){}};
+const MG=k=>[...(SD&&SD[k]?SD[k]:[]),...OUT.filter(o=>o.kind===k).map(o=>({...o.obj,oid:o.id}))];
+const numOr=v=>v===''||v==null||isNaN(+v)?null:+v;
+const P=()=>{const p=Object.assign({},BOOK.profile,S.profile);if(lang==='en'){p.mother=S.profile.motherEn||(S.profile.mother&&S.profile.mother!==BOOK.profile.mother?S.profile.mother:p.motherEn);p.father=S.profile.fatherEn||(S.profile.father&&S.profile.father!==BOOK.profile.father?S.profile.father:p.fatherEn)}return p};
+
+/* ================= dates ================= */
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const LOC=()=>lang==='en'?'en-US':'th-TH';
+const fd=(s,o)=>pd(s).toLocaleDateString(LOC(),o||{day:'numeric',month:'short',year:'numeric'});
+const addM=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+m);return iso(d)};
+const days=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const ageAt=s=>{const b=pd(BIRTH),d=pd(s);let y=d.getFullYear()-b.getFullYear(),m=d.getMonth()-b.getMonth(),dd=d.getDate()-b.getDate();if(dd<0){m--;dd+=new Date(d.getFullYear(),d.getMonth(),0).getDate()}if(m<0){y--;m+=12}return{y,m,d:dd}};
+const ageTxt=s=>{const a=ageAt(s);return`${a.y} ${t('yr')} ${a.m} ${t('mo')} ${a.d} ${t('dy')}`};
+const ageShort=s=>{const a=ageAt(s);return a.y?`${a.y} ${t('yr')} ${a.m} ${t('mo')}`:`${a.m} ${t('mo')}`};
+const mo=s=>days(BIRTH,s)/30.4375;
+
+/* ================= derived ================= */
+const growthAll=()=>MG('growth').filter(g=>g.d).map((g,i)=>({id:g.oid||('s'+i),d:g.d,w:numOr(g.w),l:numOr(g.l),h:numOr(g.h),bk:!g.oid})).sort((a,b)=>a.d<b.d?-1:1);
+const epiAll=()=>BOOK.epi.map(e=>{const r=MG('vac').filter(v=>v.type==='พื้นฐาน'&&v.age===e.age[0]&&v.given).sort((a,b)=>a.given<b.given?1:-1)[0];return{...e,d:r?r.given:null,mine:r?r.oid:null,due:addM(BIRTH,e.m)}});
+const apptsAll=()=>MG('appt').filter(a=>a.d).map((a,i)=>({id:a.oid||('s'+i),d:a.d,t:a.t||'',x:a.x,p:a.p,mine:!!a.oid,pg:a.d==='2027-01-05'?86:0})).sort((a,b)=>(a.d+a.t)<(b.d+b.t)?-1:1);
+const nextAppt=()=>apptsAll().find(a=>a.d>=iso(today()));
+const nextVax=()=>epiAll().find(e=>!e.d);
+const dsStatus=(g,i)=>{const rows=MG('dev').filter(r=>r.g===g.t[0]&&r.item===g.it[i][1]);if(rows.length){const r=rows.slice().sort((a,b)=>(a.d||'')<(b.d||'')?-1:(a.d||'')>(b.d||'')?1:0).pop();return r.res==='ผ่าน'?'ok':'no'}const v=g.it[i][3];return v===1?'ok':v===0?'no':''};
+const interp=(r,x)=>{const m=r.m;if(x<=m[0])return[r.lo[0],r.md[0],r.hi[0]];for(let i=1;i<m.length;i++)if(x<=m[i]){const f=(x-m[i-1])/(m[i]-m[i-1]);return['lo','md','hi'].map(k=>r[k][i-1]+(r[k][i]-r[k][i-1])*f)}const n=m.length-1;return[r.lo[n],r.md[n],r.hi[n]]};
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const a=1/(1+.3275911*x);return s*(1-(((((1.061405429*a-1.453152027)*a)+1.421413741)*a-.284496736)*a+.254829592)*a*Math.exp(-x*x))};
+const pctOf=(k,v,x)=>{const[lo,md,hi]=interp(REF[k],x);const sd=v>=md?(hi-md)/2:(md-lo)/2;const z=(v-md)/sd;return{p:Math.max(1,Math.min(99,Math.round(50*(1+erf(z/Math.SQRT2))))),s:v<lo?'low':v>hi?'high':'inRange'}};
+
+/* ================= static text ================= */
+function applyStatic(){document.documentElement.lang=lang;$$('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});$$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));document.title=t('appName')}
+
+const kidName=()=>lang==='en'?P().childEn:P().child;
+
+/* ================= home ================= */
+const ICON={vac:'<path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5"/>',grow:'<path d="M3 3v18h18M7 15l4-4 3 3 6-7"/>',dev:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6l-4 7m4-7l4 7M6 11h12"/>',appt:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',id:'<path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/><path d="M12 9v5M9.5 11.5h5"/>',book:'<path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/>',album:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',add:'<path d="M12 5v14M5 12h14"/>'};
+function renderHome(){
+ const p=P(),td=iso(today()),last=growthAll().slice(-1)[0],n=nextAppt(),v=nextVax();
+ $('#kidName').textContent=kidName();
+ $('#kidAge').textContent=`${ageTxt(td)} · HN ${p.hnChild}`;
+ if(n){const d=pd(n.d);$('#nextCard').innerHTML=`<div class="row" style="justify-content:space-between"><b style="color:var(--blue);font-size:13px">${t('nextVisit')}</b><span class="pill">${t('inDays',{n:days(td,n.d)})}</span></div><div class="row" style="flex-wrap:nowrap;margin:10px 0 12px"><div class="cal"><i>${d.toLocaleDateString(LOC(),{month:'short'})}</i><b>${d.getDate()}</b><small>${d.toLocaleDateString(LOC(),{weekday:'short'})}</small></div><div><b style="font-size:16px;display:block">${esc(L(n.x))}</b><span class="mute">${fd(n.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${esc(n.t)}</span><br><span class="mute">${esc(L(n.p)||'')}</span></div></div><button class="btn" style="width:100%" type="button" data-go="vaccine">${t('checkin')}</button>`}
+ else $('#nextCard').innerHTML=`<b style="color:var(--blue);font-size:13px">${t('nextVisit')}</b><p class="mute">${t('noAppt')}</p><button class="btn" type="button" data-add="appt">${t('addAppt')}</button>`;
+ const todos=[],fail=[];DSPM.forEach(g=>g.it.forEach((it,i)=>{if(dsStatus(g,i)==='no')fail.push(it)}));
+ if(fail.length)todos.push(['warn','!',lang==='en'?`${t('todoEL')}`:t('todoEL'),t('todoELd'),'develop']);
+ const since=days(last.d,td);if(since>30)todos.push(['ok','+',t('todoW'),t('todoWd',{d:fd(last.d),w:last.w}),'add-growth']);
+ if(v)todos.push(['blue','↗',t('todoV'),t('todoVd',{v:L(v.age),d:fd(v.due,{month:'short',year:'numeric'})}),'vaccine']);
+ const col={warn:'background:var(--warn2);color:var(--warn)',ok:'background:var(--ok2);color:var(--ok)',blue:'background:var(--blue2);color:var(--blue)'};
+ $('#todo').innerHTML=todos.length?todos.map(x=>`<button type="button" class="card todo" style="border:0;text-align:start;width:100%" ${x[4]==='add-growth'?'data-add="growth"':`data-go="${x[4]}"`}><span class="dot" style="${col[x[0]]}">${x[1]}</span><span style="flex:1"><b style="display:block;font-size:15px">${esc(x[2])}</b><span class="mute" style="font-size:13px">${esc(x[3])}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--mute)" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join(''):`<div class="card mute">${t('allGood')}</div>`;
+ const qa=[['vac','qVac','go:vaccine'],['grow','qGrow','go:growth'],['dev','qDev','go:develop'],['appt','qAppt','go:vaccine'],['id','qId','id'],['book','qBook','go:book'],['album','qAlbum','album'],['add','qAdd','add']];
+ $('#qa').innerHTML=qa.map(q=>`<button type="button" data-qa="${q[2]}"><span class="ic"><svg viewBox="0 0 24 24">${ICON[q[0]]}</svg></span>${t(q[1])}</button>`).join('');
+ $('#album').innerHTML=PH.map((x,i)=>`<button type="button" data-ph="${i}" style="--r:${[-3,2,-1,3,-2,1][i%6]}deg"><img data-src="${x.src}" alt="${esc(L(x.c))}"><span>${esc(L(x.c))}</span></button>`).join('');
+ $('#birthKv').innerHTML=`<dt>${t('born')}</dt><dd>${fd(BIRTH,{day:'numeric',month:'long',year:'numeric'})} · 21:55</dd><dt>${t('bGA')}</dt><dd>37 ${lang==='en'?'weeks':'สัปดาห์'}</dd><dt>${t('bW')}</dt><dd>2,760 ${lang==='en'?'g':'กรัม'}</dd><dt>${t('bL')}</dt><dd>47 ${t('cm')} · ${t('gH')} 34 ${t('cm')}</dd><dt>${t('bApgar')}</dt><dd>9 / 10</dd><dt>${t('bVitK')}</dt><dd>${lang==='en'?'Given':'ฉีดแล้ว'}</dd><dt>${t('bHear')}</dt><dd>OAE ${lang==='en'?'pass, both ears':'ผ่านทั้ง 2 ข้าง'} (${fd('2025-02-16')})</dd><dt>${t('bScreen')}</dt><dd>${fd('2025-02-18')}</dd><dt>${t('hnKid')}</dt><dd>${esc(p.hnChild)}</dd>`;
+ const tel=x=>`<a href="tel:${esc(x.replace(/-/g,''))}" style="color:var(--blue)">${esc(x)}</a>`;
+ $('#parentKv').innerHTML=`<dt>${t('mom')}</dt><dd>${esc(p.mother)}</dd><dt>${t('phone')}</dt><dd>${tel(p.mPhone)}</dd><dt>${t('dad')}</dt><dd>${esc(p.father)}</dd><dt>${t('phone')}</dt><dd>${tel(p.fPhone)}</dd><dt>${t('firstANC')}</dt><dd>${fd('2024-07-25')}</dd>`;
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<li>${i+1}. ${esc(L(s))}</li>`).join('');
+}
+
+/* ================= vaccines ================= */
+let vFilter='all';
+function renderVax(){
+ const e=epiAll(),td=iso(today()),done=e.filter(x=>x.d).length,nx=nextVax(),pct=Math.round(done/e.length*100);
+ $('#vacSum').innerHTML=`<div class="ring" style="background:conic-gradient(var(--ok) 0 ${pct}%,var(--line) ${pct}% 100%)"><b>${done}/${e.length}</b></div><div><b style="color:var(--ok);font-size:16px;display:block">${t('vacDone')}</b><span class="mute" style="font-size:13px">${t('vacSub')}</span></div>`;
+ $('#vacChips').innerHTML=[['all','fAll'],['soon','fSoon'],['opt','fOpt']].map(c=>`<button type="button" data-vf="${c[0]}" aria-pressed="${vFilter===c[0]}">${t(c[1])}</button>`).join('');
+ const row=(a,b,pill,cls,extra='')=>`<div class="vrow"><div><b>${esc(a)}</b><small>${esc(b)}</small>${extra}</div><span class="pill ${cls}">${esc(pill)}</span></div>`;
+ let html='';
+ if(vFilter==='opt'){const ex=MG('vac').filter(v=>v.type==='เสริม'&&v.given).map(v=>({n:v.name,d:v.given,id:v.oid})).sort((a,b)=>a.d<b.d?-1:1);html=ex.map(x=>row(x.n,'',t('given',{d:fd(x.d)}),'ok',x.id?`<button class="del" type="button" data-delo="${esc(x.id)}">${t('del')}</button>`:'')).join('')}
+ else{const list=vFilter==='soon'?e.filter(x=>!x.d).slice(0,2):e;html=list.map(x=>{const v=x.v.map(L).join(' · ');if(x.d)return row(L(x.age),v,t('given',{d:fd(x.d)}),'ok',x.mine?`<small>${t('addedByYou')} <button class="del" type="button" data-delo="${x.mine}">${t('del')}</button></small>`:'');return row(L(x.age),v,t('dueAbout',{d:fd(x.due,{month:'short',year:'numeric'})}),x===nx?'warn':'gray',`<button class="link" type="button" data-vax="${x.k}" style="min-height:30px;padding:0">${t('markGiven')}</button>`)}).join('')+(vFilter==='all'?`<p class="mute" style="font-size:12px;margin:10px 0 0">${t('hpvNote')}</p>`:'')}
+ $('#vacList').innerHTML=html;
+ const up=apptsAll().filter(a=>a.d>=td),past=apptsAll().filter(a=>a.d<td);
+ const ap=a=>{const d=pd(a.d);return`<div class="li" style="justify-content:flex-start;align-items:flex-start"><div class="cal"><i>${d.toLocaleDateString(LOC(),{month:'short'})}</i><b>${d.getDate()}</b><small>${d.getFullYear()+(lang==='th'?543:0)}</small></div><div style="flex:1"><b style="display:block;font-size:15px">${esc(L(a.x))}</b><span class="mute" style="font-size:13px">${fd(a.d,{weekday:'long'})} · ${esc(a.t)} · ${esc(L(a.p)||'')}${a.d>=td?' · '+t('inDays',{n:days(td,a.d)}):''}</span><div class="row" style="gap:4px">${a.pg?`<button class="link" type="button" data-page="${a.pg}">${t('seeInBook')}</button>`:''}${a.mine?`<button class="del" type="button" data-delo="${esc(a.id)}">${t('del')}</button>`:''}</div></div></div>`};
+ $('#apptList').innerHTML=(up.length?up.map(ap).join(''):`<p class="mute">${t('noAppt')}</p>`)+(past.length?`<details style="margin-top:6px"><summary class="mute">${t('pastAppts')} (${past.length})</summary>${past.map(ap).join('')}</details>`:'');
+ const vis=[...apptsAll().filter(a=>a.d<td).map(a=>({d:a.d,a:L(a.x),w:L(a.p)||'',c:''})),...(n=>n?[{d:n.d,a:L(n.x),w:`${n.t} · ${L(n.p)||''}`,c:'next'}]:[])(nextAppt()),...e.filter(x=>!x.d).slice(0,2).map(x=>({d:x.due,a:L(x.age),w:x.v.map(L).join(' · '),c:'fut'}))];
+ $('#visitTl').innerHTML=vis.map(v=>`<li class="${v.c}"><i></i><div style="flex:1"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:14px">${esc(v.a)}</b><span class="mute" style="font-size:12px;white-space:nowrap">${fd(v.d)}</span></div><span class="mute" style="font-size:12px">${esc(v.w)}</span></div></li>`).join('');
+}
+
+/* ================= growth ================= */
+let gKey='w';
+function drawGrowth(){
+ const s=$('#gSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const r=REF[gKey],pts=growthAll().filter(g=>g[gKey]),narrow=W<480;
+ const maxM=Math.max(24,Math.ceil((Math.max(...pts.map(p=>mo(p.d)),mo(iso(today())))+3)/6)*6);
+ const xs=r.m.filter(m=>m<=maxM),Lp=narrow?30:40,R=34,T=12,B=28;
+ const lo=Math.min(...xs.map(m=>interp(r,m)[0]),...pts.map(p=>p[gKey])),hi=Math.max(...xs.map(m=>interp(r,m)[2]),...pts.map(p=>p[gKey]));
+ const y0=Math.floor(lo*.95),y1=Math.ceil(hi*1.03),X=m=>Lp+(W-Lp-R)*m/maxM,Y=v=>T+(H-T-B)*(1-(v-y0)/(y1-y0));
+ const sm=[];for(let m=0;m<=maxM;m+=.5)sm.push(m);
+ const curve=f=>sm.map(m=>`${X(m).toFixed(1)},${Y(f(m)).toFixed(1)}`).join(' ');
+ const zl=z=>m=>{const[l,md,h]=interp(r,m);return z>=0?md+(h-md)/2*z:md+(md-l)/2*z};
+ let g='';const step=(y1-y0)>30?10:(y1-y0)>12?4:2;
+ for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)g+=`<line x1="${Lp}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${Lp-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+ for(let m=0;m<=maxM;m+=(narrow?6:3))g+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${m}</text>`;
+ const lines=[[1.88,'97','#c9d3e0'],[1.04,'85','#9fb3cc'],[0,'50','var(--blue)'],[-1.04,'15','#9fb3cc'],[-1.88,'3','#c9d3e0']];
+ lines.forEach(([z,lab,c])=>{g+=`<polyline points="${curve(zl(z))}" fill="none" stroke="${c}" stroke-width="${z===0?2:1.4}" ${z===0?'stroke-dasharray="5 4"':''}/><text x="${W-R+4}" y="${Y(zl(z)(maxM))+4}" font-size="10" fill="var(--mute)">${lab}</text>`});
+ const line=pts.map(p=>`${X(mo(p.d))},${Y(p[gKey])}`).join(' ');
+ g+=`<polyline points="${line}" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linejoin="round"/>`+pts.map((p,i)=>`<circle cx="${X(mo(p.d))}" cy="${Y(p[gKey])}" r="${i===pts.length-1?5.5:3.5}" fill="var(--red)" stroke="var(--card)" stroke-width="2"><title>${fd(p.d)}: ${p[gKey]}</title></circle>`).join('');
+ g+=`<text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="var(--mute)">${narrow?'':t('ageMo')}</text>`;
+ s.innerHTML=g;s.setAttribute('aria-label',t(gKey==='w'?'gW':gKey==='l'?'gL':'gH'));
+}
+const gro=new ResizeObserver(drawGrowth);gro.observe($('#gSvg'));
+function renderGrowth(){
+ const keys=[['w','gW','kg'],['l','gL','cm'],['h','gH','cm']];
+ $('#gSeg').innerHTML=keys.map(k=>`<button type="button" data-g="${k[0]}" aria-pressed="${gKey===k[0]}">${t(k[1])}</button>`).join('');
+ const all=growthAll(),lastOf=k=>all.filter(g=>g[k]).slice(-1)[0];
+ const lp=lastOf(gKey),u=t(keys.find(k=>k[0]===gKey)[2]),pc=pctOf(gKey,lp[gKey],mo(lp.d));
+ $('#gBig').textContent=`${lp[gKey]} ${u}`;$('#gWhen').textContent=fd(lp.d);
+ $('#gPct').textContent=t('pctAbout',{p:pc.p,s:t(pc.s)});$('#gPct').style.color=pc.s==='inRange'?'var(--ok)':'var(--warn)';
+ $('#tiles').innerHTML=keys.map(k=>{const x=lastOf(k[0]),q=pctOf(k[0],x[k[0]],mo(x.d));return`<div class="card"><span class="mute" style="font-size:12px">${t(k[1])}</span><b>~P${q.p}</b><span class="pill ${q.s==='inRange'?'ok':'warn'}">${q.s==='inRange'?t('normal'):t(q.s)}</span></div>`}).join('');
+ $('#gTable').innerHTML=all.slice().reverse().map(g=>`<tr><td style="white-space:nowrap">${fd(g.d)}</td><td style="white-space:nowrap">${ageShort(g.d)}</td><td class="n">${g.w??'–'}</td><td class="n">${g.l??'–'}</td><td class="n">${g.h??'–'}</td><td>${g.bk?'':`<button class="del" type="button" data-delo="${esc(g.id)}">${t('del')}</button>`}</td></tr>`).join('');
+ drawGrowth();
+}
+
+/* ================= development ================= */
+let dvSel=null;
+const curGroup=()=>{const m=mo(iso(today()));return DSPM.find(g=>m>=g.m[0]-.5&&m<g.m[1]+1)||DSPM[5]};
+function renderDev(){
+ const cur=curGroup();if(!dvSel)dvSel=cur.k;const g=DSPM.find(x=>x.k===dvSel);
+ $('#ageBtns').innerHTML=DSPM.map(x=>{const ok=x.it.filter((_,i)=>dsStatus(x,i)==='ok').length;return`<button type="button" data-dv="${x.k}" aria-pressed="${x.k===dvSel}">${esc(L(x.t))}<small>${x===cur?t('nowRange')+' · ':''}${t('passed',{a:ok,b:x.it.length})}</small></button>`}).join('');
+ $('#dvSegs').innerHTML=g.it.map((_,i)=>{const s=dsStatus(g,i);return`<span style="background:${s==='ok'?'var(--ok)':s==='no'?'#f0a33a':'var(--line)'}"></span>`}).join('');
+ $('#dvList').innerHTML=g.it.map((it,i)=>{const s=dsStatus(g,i);return`<div class="item"><span class="tag">${it[0]}</span><p>${esc(lang==='en'?it[2]:it[1])}</p><span class="st"><button type="button" class="ok" data-ds="${g.k}.${i}" data-s="ok" aria-pressed="${s==='ok'}">${t('pass')}</button><button type="button" class="no" data-ds="${g.k}.${i}" data-s="no" aria-pressed="${s==='no'}">${t('notYet')}</button></span></div>`}).join('');
+ $('#dvNote').textContent=(g.d?t('checkedOn',{d:fd(g.d)})+' ':'')+(g.note?L(g.note):'');
+ const fails=[];DSPM.forEach(x=>x.it.forEach((it,i)=>{if(dsStatus(x,i)==='no')fails.push([x,it])}));
+ const nx=DSPM.find(x=>x.m[0]>mo(iso(today())));
+ $('#dvFocus').innerHTML=fails.length?`<div class="alert"><span class="dot" style="background:#f0a33a;color:#fff;width:30px;height:30px">!</span><div><b style="display:block">${t('talkDoc')}</b><span style="font-size:14px">${esc(lang==='en'?fails[0][1][2]:fails[0][1][1])} · ${esc(L(fails[0][0].t))}</span><b style="display:block;margin-top:10px;font-size:14px">${t('practice')}</b><ul>${TIPS.map(x=>`<li>${esc(L(x))}</li>`).join('')}</ul></div></div>${nx?`<div class="card" style="margin-top:14px"><b style="font-size:14px">${t('nextRange')} ${esc(L(nx.t))}</b><p class="mute" style="margin:4px 0 0;font-size:13px">${nx.it.map(it=>esc(lang==='en'?it[2]:it[1])).join(' · ')}</p></div>`:''}`:`<div class="card"><span class="pill ok">${t('allPassed')}</span></div>`;
+ const b=$('#ageBtns [aria-pressed=true]');if(b&&view==='develop')b.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+/* ================= book ================= */
+let flip=null,curPage=0;
+const pageImg=n=>`p/${String(n).padStart(2,'0')}.webp`;
+function buildBook(){
+ if(flip||!window.St)return;
+ const w=$('#bookWrap'),aw=$('main').clientWidth-8,ah=Math.max(380,window.innerHeight-320),spread=aw>=760;
+ w.style.width=Math.min(aw,ah*.72*(spread?2:1))+'px';
+ $('#book').innerHTML=[`<div class="pg cover" data-density="hard"><div><small>${lang==='en'?'Mother & child health book':'สมุดบันทึกสุขภาพแม่และเด็ก'}</small><h2>${esc(kidName())}</h2></div><img data-src="ph/09.webp" alt="" style="width:58%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#fff;padding:6px 6px 20px;transform:rotate(-3deg);justify-self:center"><small>91 ${lang==='en'?'pages':'หน้า'}</small></div>`,...ORDER.map((n,i)=>`<div class="pg"><img data-src="${pageImg(n)}" alt="${i+1}"></div>`),`<div class="pg back"><svg viewBox="0 0 120 110" width="120" aria-hidden="true"><use href="#rex"/></svg></div>`,`<div class="pg back" data-density="hard"></div>`].join('');
+ flip=new St.PageFlip($('#book'),{width:500,height:700,size:'stretch',minWidth:240,maxWidth:1000,minHeight:330,maxHeight:1400,showCover:true,usePortrait:true,mobileScrollSupport:false,maxShadowOpacity:.45,flippingTime:750});
+ flip.loadFromHTML($$('#book .pg'));flip.on('flip',e=>{curPage=e.data;bookNum()});bookNum();
+}
+function bookNum(){const i=curPage;$('#bNum').textContent=i===0?t('cover'):i>ORDER.length?t('backCover'):`${t('page')} ${i} / ${ORDER.length}`;try{localStorage.setItem('pinkbook-page',i)}catch(e){}}
+function goPage(pdf){location.hash='book';setTimeout(()=>{buildBook();if(!flip)return;const i=ORDER.indexOf(pdf)+1;flip.turnToPage(Math.max(0,i));curPage=Math.max(0,i);bookNum()},80)}
+function renderBookChrome(){$('#toc').innerHTML=TOC.map(x=>`<button type="button" class="${x[2]}" data-page="${x[1]}">${esc(L(x[0]))}</button>`).join('');if(flip)bookNum();else $('#bNum').textContent=t('cover')}
+$('#thumbs').innerHTML=ORDER.map((n,i)=>`<button type="button" data-page="${n}"><img data-src="p/t${String(n).padStart(2,'0')}.webp" alt="">${i+1}</button>`).join('');
+$('#bPrev').onclick=()=>flip&&flip.flipPrev();$('#bNext').onclick=()=>flip&&flip.flipNext();
+$('#bThumbs').onclick=()=>$('#thumbs').classList.toggle('on');
+let zIdx=0,zScale=1;
+function openZoom(i){zIdx=Math.min(Math.max(i,0),ORDER.length-1);zScale=1;setEnc($('#zImg'),pageImg(ORDER[zIdx]));sizeZoom();$('#zoom').classList.add('on')}
+const sizeZoom=()=>{$('#zImg').style.width=Math.round(Math.min(innerWidth,700)*zScale)+'px'};
+$('#bZoom').onclick=()=>openZoom(Math.max(0,Math.min(curPage,ORDER.length)-1));
+$('#zIn').onclick=()=>{zScale=Math.min(4,zScale+.5);sizeZoom()};$('#zOut').onclick=()=>{zScale=Math.max(1,zScale-.5);sizeZoom()};
+$('#zPrev').onclick=()=>openZoom(zIdx-1);$('#zNext').onclick=()=>openZoom(zIdx+1);$('#zClose').onclick=()=>$('#zoom').classList.remove('on');
+
+/* ================= photos ================= */
+let lbI=0;
+function openLb(i){lbI=(i+PH.length)%PH.length;setEnc($('#lbImg'),PH[lbI].src);$('#lbImg').alt=L(PH[lbI].c);$('#lbCap').textContent=L(PH[lbI].c);$('#lb').classList.add('on')}
+$('#lbPrev').onclick=()=>openLb(lbI-1);$('#lbNext').onclick=()=>openLb(lbI+1);$('#lbClose').onclick=()=>$('#lb').classList.remove('on');
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').classList.remove('on')});
+let tx=null;$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)openLb(lbI+(dx<0?1:-1));tx=null});
+
+
+/* ================= sync: Google Sheet read (gviz) + Apps Script write ================= */
+const SHEET_ID='1WrKVTwxdWi52kT-DqYTAmUjWlZnpwztz8dbIKAEjj8I',SHEET_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit';
+const TAB={g:'การเจริญเติบโต',v:'วัคซีน',a:'นัดหมาย',d:'พัฒนาการ'},KIND2TAB={growth:TAB.g,vac:TAB.v,appt:TAB.a,dev:TAB.d};
+const F_AGE='=IF(INDIRECT("A"&ROW())="","",ROUND((INDIRECT("A"&ROW())-\'สรุป\'!$B$4)/30.4375,1))';
+const F_DUE='=IF(INDIRECT("C"&ROW())="","",EDATE(\'สรุป\'!$B$4,INDIRECT("C"&ROW())))';
+const F_AST='=IF(INDIRECT("A"&ROW())>=TODAY(),"กำลังจะถึง","ผ่านแล้ว")';
+let shState='',shBusy=false;
+const scriptUrl=()=>{try{return localStorage.getItem('pb-script')||V.script||''}catch(e){return V.script||''}};
+let jn=0;
+function jsonp(url){return new Promise((res,rej)=>{const cb='__pb'+(jn++),sc=document.createElement('script');const tm=setTimeout(()=>{done();rej('timeout')},15000);
+ function done(){clearTimeout(tm);delete window[cb];sc.remove()}
+ window[cb]=r=>{done();res(r)};sc.onerror=()=>{done();rej('net')};sc.src=url+(url.includes('?')?'&':'?')+'_='+Date.now()+'&cb='+cb;document.head.appendChild(sc)})}
+function gviz(sheet){const cb='__pbg'+(jn++);return new Promise((res,rej)=>{const sc=document.createElement('script');const tm=setTimeout(()=>{done();rej('timeout')},12000);
+ function done(){clearTimeout(tm);delete window[cb];sc.remove()}
+ window[cb]=r=>{done();r&&r.status==='ok'?res(r.table):rej('bad')};sc.onerror=()=>{done();rej('net')};
+ sc.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?headers=1&sheet=${encodeURIComponent(sheet)}&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;document.head.appendChild(sc)})}
+const cell=(row,i)=>{const c=row.c&&row.c[i];if(!c||c.v==null)return'';const v=c.v;if(typeof v==='string'){const m=v.match(/^Date\((\d+),(\d+),(\d+)/);if(m)return iso(new Date(+m[1],+m[2],+m[3]))}if(Array.isArray(v)&&v.length>=2)return String(v[0]).padStart(2,'0')+':'+String(v[1]).padStart(2,'0');return v};
+async function pull(){
+ if(navigator.onLine===false){online=false;renderAll();return}
+ try{const [g,v,a,d]=await Promise.all([gviz(TAB.g),gviz(TAB.v),gviz(TAB.a),gviz(TAB.d)]);
+  SD={growth:g.rows.map(r=>({d:cell(r,0),w:cell(r,2),l:cell(r,3),h:cell(r,4)})).filter(x=>x.d),
+   vac:v.rows.map(r=>({age:cell(r,0),name:cell(r,1),m:cell(r,2),given:cell(r,4)||null,type:cell(r,5)})).filter(x=>x.name),
+   appt:a.rows.map(r=>({d:cell(r,0),t:String(cell(r,1)||''),x:cell(r,2),p:cell(r,3)})).filter(x=>x.d),
+   dev:d.rows.map(r=>({g:cell(r,0),dom:cell(r,1),item:cell(r,2),res:cell(r,3),d:cell(r,4)})).filter(x=>x.item)};
+  SDat=Date.now();online=true;saveSD();
+ }catch(e){online=false}
+ renderAll();
+}
+function enqueue(kind,obj,row){OUT.push({id:uid(),kind,obj,row,tab:KIND2TAB[kind]});saveOut();flush()}
+async function flush(){
+ if(shBusy){return}
+ if(!OUT.length){renderSheet();return}
+ const u=scriptUrl();if(!u){shState='noscript';renderSheet();return}
+ if(navigator.onLine===false){shState='offline';renderSheet();return}
+ shBusy=true;shState='sending';renderSheet();
+ while(OUT.length){const it=OUT[0];
+  try{const r=await jsonp(u+'?action=append&token='+encodeURIComponent(V.token)+'&tab='+encodeURIComponent(it.tab)+'&row='+encodeURIComponent(JSON.stringify(it.row)));
+   if(!r||!r.ok){shState='fail';break}
+   OUT.shift();saveOut();if(!SD)SD={growth:[],vac:[],appt:[],dev:[]};SD[it.kind].push(it.obj);saveSD();shState='ok'}
+  catch(e){shState='fail';break}}
+ shBusy=false;renderAll();if(shState==='ok'&&!OUT.length)toast(t('shSent'));
+}
+function renderSheet(){
+ const el=$('#sheetCard');if(!el)return;
+ const when=SDat?new Date(SDat).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
+ let st=online?t('stOnline',{t:when}):t('stOffline',{t:when}),cls=online?'ok':'gray';
+ let q='';if(shState==='sending')q=t('shSending');else if(OUT.length)q=t('shPending',{n:OUT.length})+' · '+t({noscript:'shNoScript',offline:'shOfflineQ',fail:'shFail'}[shState]||'shFail');
+ el.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><b style="display:block;font-size:15px">${t('shT')}</b><span class="mute" style="font-size:13px">${t('shDesc')}</span></div><a class="btn sm" style="display:inline-grid;place-items:center;text-decoration:none;flex:none" href="${SHEET_URL}" target="_blank" rel="noopener">${t('shOpen')}</a></div><div class="row" style="margin-top:10px"><span class="pill ${cls}" style="white-space:normal">${esc(st)}</span>${q?`<span class="pill warn" style="white-space:normal">${esc(q)}</span>`:''}${OUT.length&&shState!=='sending'?`<button class="link" type="button" id="shRetry">${t('shRetry')}</button>`:''}<button class="link" type="button" id="shSet">${t('shSetup')}</button><button class="link" type="button" id="shLock">${t('lockNow')}</button></div>`;
+ const r=$('#shRetry');if(r)r.onclick=()=>flush();
+ $('#shSet').onclick=()=>openSheet('setup');$('#shLock').onclick=()=>{try{localStorage.removeItem('pb-key')}catch(e){}location.reload()};
+}
+function renderHead(){const p=P();$('#hName').textContent=p.nick?(lang==='en'?`${p.nick}’s health book`:`สมุดชมพูของ${p.nick}`):t('appName');$('#hSub').textContent=online?t('hOnline'):t('hOffline')}
+
+/* ================= sheets ================= */
+const forms={
+ growth:()=>`<h2>${t('fGrowT')}</h2><div class="fld"><label for="f-d">${t('fDate')}</label><input id="f-d" type="date" value="${iso(today())}"></div><div class="two"><div class="fld"><label for="f-w">${t('fW')}</label><input id="f-w" type="number" step="0.01" inputmode="decimal"></div><div class="fld"><label for="f-l">${t('fL')}</label><input id="f-l" type="number" step="0.1" inputmode="decimal"></div><div class="fld"><label for="f-h">${t('fH')}</label><input id="f-h" type="number" step="0.1" inputmode="decimal"></div></div>`,
+ vax:()=>`<h2>${t('fVaxT')}</h2><div class="fld"><label for="f-k">${t('fVax')}</label><select id="f-k">${epiAll().filter(e=>!e.d).map(e=>`<option value="${e.k}">${esc(L(e.age))}: ${esc(e.v.map(L).join(' + '))}</option>`).join('')}<option value="other">${t('fOther')}</option></select></div><div class="fld"><label for="f-n">${t('fOtherName')}</label><input id="f-n" placeholder="IPD-PV20"></div><div class="fld"><label for="f-d">${t('fDate')}</label><input id="f-d" type="date" value="${iso(today())}"></div>`,
+ appt:()=>`<h2>${t('fApptT')}</h2><div class="two"><div class="fld"><label for="f-d">${t('fDate')}</label><input id="f-d" type="date"></div><div class="fld"><label for="f-t">${t('fTime')}</label><input id="f-t" type="time" value="13:00"></div></div><div class="fld"><label for="f-x">${t('fWhat')}</label><input id="f-x"></div><div class="fld"><label for="f-p">${t('fPlace')}</label><input id="f-p" value="คลินิกเด็กดี รพ.ตากสิน"></div>`,
+ profile:()=>{const p=Object.assign({},BOOK.profile,S.profile);return`<h2>${t('fProfT')}</h2><div class="fld"><label for="f-c">${t('fChild')}</label><input id="f-c" value="${esc(p.child)}"></div><div class="fld"><label for="f-ce">${t('fChildEn')}</label><input id="f-ce" value="${esc(p.childEn)}"></div><div class="fld"><label for="f-nk">${t('fNick')}</label><input id="f-nk" value="${esc(p.nick)}"></div><div class="two"><div class="fld"><label for="f-m">${t('fMom')}</label><input id="f-m" value="${esc(p.mother)}"></div><div class="fld"><label for="f-f">${t('fDad')}</label><input id="f-f" value="${esc(p.father)}"></div></div>`},
+ setup:()=>`<h2>${t('setT')}</h2><p class="mute" style="margin:0 0 10px;font-size:14px">${t('setDesc')}</p><div class="fld"><label for="f-su">Apps Script URL</label><input id="f-su" value="${esc(scriptUrl())}" placeholder="https://script.google.com/macros/s/.../exec"></div>`,
+ id:()=>{const p=P(),last=growthAll().slice(-1)[0],r=(k,v,miss)=>`<div class="li"><span class="mute" style="font-size:13px">${k}</span><span style="font-size:14px;text-align:end;${miss?'color:var(--warn)':''}">${esc(v)}</span></div>`;return`<div class="row" style="flex-wrap:nowrap;border-top:5px solid var(--red);padding-top:14px;margin-bottom:8px"><img data-src="ph/01.webp" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><div><h2 style="margin:0">${esc(kidName())}</h2><span class="mute" style="font-size:13px">${t('born')} ${fd(BIRTH)} · HN ${esc(p.hnChild)}</span></div></div>${r(t('blood'),t('notRec'),1)}${r(t('allergy'),t('notRec'),1)}${r(t('cond'),t('notRec'),1)}${r(t('gaBirth'),lang==='en'?'37 weeks · 2,760 g':'37 สัปดาห์ · 2,760 กรัม')}${r(t('vac'),`${epiAll().filter(e=>e.d).length}/10`)}${r(t('lastW'),`${last.w} ${t('kg')} (${fd(last.d)})`)}<h2 style="margin-top:14px">${t('contacts')}</h2>${[[t('mom'),p.mother,p.mPhone],[t('dad'),p.father,p.fPhone]].map(c=>`<div class="li"><span><b style="display:block;font-size:14px">${esc(c[0])} · ${esc(c[1])}</b><span class="mute" style="font-size:13px">${esc(c[2])}</span></span><a class="pill ok" style="text-decoration:none;padding:8px 14px" href="tel:${esc(c[2].replace(/-/g,''))}">${t('call')}</a></div>`).join('')}<p class="mute" style="font-size:12px">${t('idNote')}</p>`}
+};
+let formKind='';
+function openSheet(k){formKind=k;$('#sheetForm').innerHTML=forms[k]()+`<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn line" id="fCancel">${k==='id'?t('close'):t('cancel')}</button>${k==='id'?'':`<button type="submit" class="btn">${t('save')}</button>`}</div>`;$('#sheet').classList.add('on');$('#fCancel').onclick=closeSheet;setTimeout(()=>{const f=$('#sheetForm input,#sheetForm select');f&&f.focus()},60)}
+const closeSheet=()=>$('#sheet').classList.remove('on');
+const val=id=>{const e=$('#'+id);return e?e.value.trim():''};
+const num=id=>{const v=parseFloat(val(id));return isFinite(v)&&v>0?v:null};
+const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+$('#sheetForm').addEventListener('submit',ev=>{
+ ev.preventDefault();const d=val('f-d');
+ if(formKind==='growth'){const w=num('f-w'),l=num('f-l'),h=num('f-h');if(!d||!(w||l||h))return toast(t('needVal'));enqueue('growth',{d,w:w??'',l:l??'',h:h??''},[d,F_AGE,w??'',l??'',h??'','แอป'])}
+ else if(formKind==='vax'){const k=val('f-k');if(!d)return toast(t('needVal'));if(k==='other'){const n=val('f-n');if(!n)return toast(t('needName'));enqueue('vac',{age:'',name:n,given:d,type:'เสริม'},['',n,'','',d,'เสริม','ได้แล้ว','แอป'])}else{const e=BOOK.epi.find(x=>x.k===k);const nm=e.v.map(x=>x[0]).join(', ');enqueue('vac',{age:e.age[0],name:nm,m:e.m,given:d,type:'พื้นฐาน'},[e.age[0],nm,e.m,F_DUE,d,'พื้นฐาน','ได้แล้ว','แอป'])}}
+ else if(formKind==='appt'){const x=val('f-x');if(!d||!x)return toast(t('needAppt'));enqueue('appt',{d,t:val('f-t')||'',x,p:val('f-p')},[d,"'"+(val('f-t')||''),x,val('f-p'),F_AST,'แอป'])}
+ else if(formKind==='profile'){S.profile={child:val('f-c')||BOOK.profile.child,childEn:val('f-ce')||BOOK.profile.childEn,nick:val('f-nk'),mother:val('f-m')||BOOK.profile.mother,father:val('f-f')||BOOK.profile.father}}
+ else if(formKind==='setup'){try{const u=val('f-su');if(u)localStorage.setItem('pb-script',u);else localStorage.removeItem('pb-script')}catch(e){}closeSheet();renderAll();flush();return}
+ else return;
+ save();closeSheet();renderAll();toast(t('saved'));
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+let tt;function toast(m){const x=$('#toast');x.textContent=m;x.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>x.classList.remove('on'),2200)}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;const D=b.dataset;
+ if(D.lang){lang=D.lang;try{localStorage.setItem('pinkbook-lang',lang)}catch(x){}applyStatic();renderAll();if(flip){try{flip.destroy()}catch(x){}flip=null;const ob=$('#book');if(ob)ob.remove();const nb=document.createElement('div');nb.id='book';$('#bookWrap').appendChild(nb);if(view==='book')buildBook()}}
+ else if(D.ph!==undefined)openLb(+D.ph);
+ else if(D.add)openSheet(D.add);
+ else if(D.go)location.hash=D.go;
+ else if(D.qa){const q=D.qa;if(q.startsWith('go:'))location.hash=q.slice(3);else if(q==='id')openSheet('id');else if(q==='add')openSheet('growth');else if(q==='album')$('#album').scrollIntoView({behavior:'smooth',block:'start'})}
+ else if(D.page)goPage(+D.page);
+ else if(D.vax){openSheet('vax');setTimeout(()=>{$('#f-k').value=D.vax},70)}
+ else if(D.vf){vFilter=D.vf;renderVax()}
+ else if(D.delo){OUT=OUT.filter(o=>o.id!==D.delo);saveOut();renderAll();toast(t('deleted'))}
+ else if(D.dv){dvSel=D.dv;renderDev()}
+ else if(D.ds){const[gk,i]=D.ds.split('.');const G=DSPM.find(x=>x.k===gk);if(dsStatus(G,+i)===D.s)return;const it=G.it[+i],res=D.s==='ok'?'ผ่าน':'ยังไม่ผ่าน',dd=iso(today());enqueue('dev',{g:G.t[0],dom:it[0],item:it[1],res,d:dd},[G.t[0],it[0],it[1],res,dd,'แอป']);renderDev();renderHome()}
+ else if(D.g){gKey=D.g;renderGrowth()}
+});
+$('#editProfile').onclick=()=>openSheet('profile');
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeSheet();$('#zoom').classList.remove('on');$('#lb').classList.remove('on')}
+ if($('#lb').classList.contains('on')){if(e.key==='ArrowRight')openLb(lbI+1);if(e.key==='ArrowLeft')openLb(lbI-1);return}
+ if($('#zoom').classList.contains('on')){if(e.key==='ArrowRight')openZoom(zIdx+1);if(e.key==='ArrowLeft')openZoom(zIdx-1);return}
+ if(view==='book'&&flip&&!$('#sheet').classList.contains('on')){if(e.key==='ArrowRight')flip.flipNext();if(e.key==='ArrowLeft')flip.flipPrev()}
+});
+
+/* ================= routing ================= */
+const VIEWS=['home','vaccine','growth','develop','book'];let view='home';
+function route(){
+ view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';document.body.dataset.view=view;
+ $$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
+ $$('nav.tabs a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(view==='book'){const first=!flip;buildBook();if(first&&flip){let p=0;try{p=+localStorage.getItem('pinkbook-page')||0}catch(e){}if(p){flip.turnToPage(p);curPage=p;bookNum()}}}
+ if(view==='growth')requestAnimationFrame(drawGrowth);
+ if(view==='develop')renderDev();
+ scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+function renderAll(){renderHead();renderHome();renderSheet();renderVax();renderGrowth();renderDev();renderBookChrome()}
+/* ================= encrypted assets + lock ================= */
+let KEY=null,V=null;const blobs={};
+const b64u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function decBuf(key,buf){const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))}
+async function derive(pin){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u(ENC.salt),iterations:ENC.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},true,['decrypt'])}
+let vaultBuf=null;async function getVault(){if(!vaultBuf){const r=await fetch('vault.bin');if(!r.ok)throw new Error('vault');vaultBuf=await r.arrayBuffer()}return vaultBuf}
+async function tryKey(key){const d=await decBuf(key,await getVault());return JSON.parse(new TextDecoder().decode(d))}
+function encUrl(path){if(!blobs[path])blobs[path]=fetch(path+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>decBuf(KEY,b)).then(d=>URL.createObjectURL(new Blob([d],{type:'image/webp'})));return blobs[path]}
+function hydrate(){document.querySelectorAll('img[data-src]:not([data-h])').forEach(im=>{im.dataset.h=1;encUrl(im.dataset.src).then(u=>{im.src=u}).catch(()=>{delete im.dataset.h})})}
+function setEnc(im,path){im.removeAttribute('src');encUrl(path).then(u=>{im.src=u}).catch(()=>{})}
+function start(vault){
+ V=vault;Object.assign(BOOK.profile,V.profile);if(!SD){SD=V.snap;SDat=V.snapAt||0}
+ new MutationObserver(()=>hydrate()).observe(document.body,{childList:true,subtree:true});
+ $('#lock').remove();applyStatic();renderAll();route();hydrate();
+ pull().then(()=>flush());
+ addEventListener('online',()=>pull().then(()=>flush()));addEventListener('offline',()=>{online=false;renderAll()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-SDat>60000)pull()});
+}
+const LK={th:{t:'ใส่ PIN 6 หลัก',s:'สมุดชมพูของลูก',r:'จำ PIN ในเครื่องนี้',w:'PIN ไม่ถูกต้อง',c:'กำลังเปิด…',n:'ต้องต่อเน็ตครั้งแรกเพื่อโหลดแอป'},en:{t:'Enter 6-digit PIN',s:'Baby Health Book',r:'Remember on this device',w:'Wrong PIN',c:'Unlocking…',n:'Connect to the internet the first time to load the app'}};
+async function boot(){
+ applyStatic();
+ const lk=LK[lang]||LK.th;$('#lkT').textContent=lk.t;$('#lkS').textContent=lk.s;$('#lkRl').textContent=lk.r;
+ try{const k=localStorage.getItem('pb-key');if(k){KEY=await crypto.subtle.importKey('raw',b64u(k),{name:'AES-GCM'},true,['decrypt']);const v=await tryKey(KEY);return start(v)}}catch(e){KEY=null}
+ let pin='';const dots=$$('#lkDots i'),msg=$('#lkMsg');
+ const show=()=>dots.forEach((d,i)=>d.classList.toggle('on',i<pin.length));
+ async function go(){msg.textContent=lk.c;try{const k=await derive(pin);const v=await tryKey(k);KEY=k;if($('#lkR').checked){try{localStorage.setItem('pb-key',btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',k)))))}catch(e){}}start(v)}catch(e){msg.textContent=(e&&e.message==='vault')?lk.n:lk.w;$('#lkBox').classList.remove('shake');void $('#lkBox').offsetWidth;$('#lkBox').classList.add('shake');pin='';show()}}
+ $('#lkPad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='del')pin=pin.slice(0,-1);else if(pin.length<6)pin+=b.dataset.k;show();if(pin.length===6)go()});
+ document.addEventListener('keydown',e=>{if(!$('#lock'))return;if(/^\d$/.test(e.key)&&pin.length<6){pin+=e.key;show();if(pin.length===6)go()}else if(e.key==='Backspace'){pin=pin.slice(0,-1);show()}});
+}
+boot();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
