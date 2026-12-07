@@ -1,0 +1,34 @@
+name: deploy-pinkbook
+on:
+  push:
+    paths: ['.github/workflows/deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: {group: pages, cancel-in-progress: true}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch encrypted site
+        run: |
+          set -e
+          : > site.zip
+          for id in 11eSZyeC9HF3Xn1hHue-3aDxl76YYMfM3 1kKzFkmBfZSnhBC6lHTUejlflIp2iQiz7 1y3Hqswn2nX1butk1aqxSPKZpTPzs3qIX 1NhW1S3ltChrz9B9EmWi02vwNDE1u_fIN 1dxiZPrRk_TjPzbcgl9Dh9ToQumsVl5Zv; do
+            curl -sSfL "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t" >> site.zip
+          done
+          echo "1751c62801262e8fbaf71cdb1ed996c0f43eb9bb0a0dd9f979558992ac6164ba  site.zip" | sha256sum -c
+          mkdir -p docs && unzip -oq site.zip -d docs && rm site.zip
+      - name: Save files in repo
+        run: |
+          git config user.name "tiny-rex-bot"; git config user.email "actions@users.noreply.github.com"
+          git add docs && (git diff --cached --quiet || git commit -m "🦖 update pinkbook site") && git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: docs}
+      - id: d
+        uses: actions/deploy-pages@v4
