@@ -4,7 +4,7 @@ on:
     paths: ['.github/workflows/deploy.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 concurrency: {group: pages, cancel-in-progress: true}
@@ -13,22 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
     steps:
-      - uses: actions/checkout@v4
       - name: Fetch encrypted site
         run: |
           set -e
           : > site.zip
-          for id in 1YZPMqmx9F7PezVeEznN38y7au72GPDs4 1T-4XbfDPnT2tqBcgy08fb9mqz6K5nMa8 1Hut6_BhGKMNxK5v6NMoLvuKfd2I5z_kE 1Friv9md6Qg-CgV0ZNECfQaE9OyiKezJQ 18XKdaF-no-R6DwUEM_U5n52C9UQBU4yH; do
+          for id in 1LyztsHdrnohqUUMAETHV8nsfJ4p3C1c2 1yPz5nZzTw-5zGH1TAza4SrILqVJy4f0M 1gyZmJpewwF41wyXQ-JfCMJ4w04-C0lV8 1T09Ube5e70-F2a1oYbmWY6lpzIQzk84h 1lh9uLlzEg-EyUsxXXqmZH5nAfSFF7JZw; do
             curl -sSfL "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t" >> site.zip
           done
-          echo "98fa65fc43adc80ab57c6c3d1fdf3443c93c2b8360d30a8eddf96d000e40b513  site.zip" | sha256sum -c
-          mkdir -p docs && unzip -oq site.zip -d docs && rm site.zip
-      - name: Save files in repo
-        run: |
-          git config user.name "tiny-rex-bot"; git config user.email "actions@users.noreply.github.com"
-          git add docs && (git diff --cached --quiet || git commit -m "🦖 update pinkbook site") && git push
+          echo "3dffd28ec58d8199460661be157fa30bd7ef2904d4cb3a678237bc00362e8266  site.zip" | sha256sum -c
+          mkdir -p site && unzip -oq site.zip -d site && rm site.zip
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: {path: docs}
+        with: {path: site}
       - id: d
         uses: actions/deploy-pages@v4
