@@ -18,10 +18,10 @@ jobs:
         run: |
           set -e
           : > site.zip
-          for id in 11eSZyeC9HF3Xn1hHue-3aDxl76YYMfM3 1kKzFkmBfZSnhBC6lHTUejlflIp2iQiz7 1y3Hqswn2nX1butk1aqxSPKZpTPzs3qIX 1NhW1S3ltChrz9B9EmWi02vwNDE1u_fIN 1dxiZPrRk_TjPzbcgl9Dh9ToQumsVl5Zv; do
+          for id in 1cMoPRsl0GhnX2FqW4oHCpjHzae4Hm2X7 1AnDc1a_t41LKvFvFrbmbUHajBtX7781N 14p3RBhpGhbQJTqXeDNSQhgrptVGdZ_ce 16KeaSfpg22XFgcWhnMpbWBzppWzl9v1H 1l0kyqL5vRE897axRVg4SFZKd9-S76PS_; do
             curl -sSfL "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t" >> site.zip
           done
-          echo "1751c62801262e8fbaf71cdb1ed996c0f43eb9bb0a0dd9f979558992ac6164ba  site.zip" | sha256sum -c
+          echo "0054a70390865a0e314ba1e149e679cb171983b69ff5dda849c096ff6d8b17de  site.zip" | sha256sum -c
           mkdir -p docs && unzip -oq site.zip -d docs && rm site.zip
       - name: Save files in repo
         run: |
